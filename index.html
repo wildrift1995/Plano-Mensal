@@ -1432,15 +1432,23 @@
     function buscarAulasPorNumeros(texto, disciplinaFiltro, serieFiltro, bimestreFiltro) {
       const nums = extrairNumerosAulas(texto);
       if (nums.length === 0) return [];
-      const base = obterAulasDoBanco(disciplinaFiltro, serieFiltro, bimestreFiltro);
+      const base = obterAulasDoBanco(disciplinaFiltro, serieFiltro, bimestreFiltro)
+        .filter(ab => !/^p[aá]g\.?/i.test((ab.aula || "").trim()));
       const encontrados = [];
       nums.forEach(n => {
         const pad = String(n).padStart(2, "0");
-        const match = base.find(ab => {
-          const aulaNum = extrairNumerosAulas(ab.aula)[0];
+        // 1º tenta achar registro estruturado "Aula XX"
+        let match = base.find(ab => {
+          const m = (ab.aula || "").match(/\d+/);
+          const aulaNum = m ? parseInt(m[0], 10) : NaN;
           return aulaNum === n || (ab.aula || "").toLowerCase().includes("aula " + pad);
         });
-        if (match) encontrados.push(match);
+        if (match) {
+          encontrados.push({
+            ...match,
+            aulaFormatada: `${pad} - ${match.titulo}`
+          });
+        }
       });
       return encontrados;
     }
@@ -1583,7 +1591,12 @@
                   const horariosArr = Array.isArray(aula.horariosSelecionados) ? aula.horariosSelecionados : (aula.horarioSelecionado ? [aula.horarioSelecionado] : []);
                   const optHorarios = '<option value="">+ Adicionar horário (aula dupla)...</option>' + HORARIOS_ESCOLA.map(h => `<option value="${escapeAttr(h)}">${escapeAttr(h)}</option>`).join("");
                   const chipsHorarios = horariosArr.map((h, hIdx) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${escapeAttr(h)} <button type="button" data-del-horario="1" data-s="${sIdx}" data-a="${aIdx}" data-h="${hIdx}" class="text-blue-700 hover:text-rose-700 font-extrabold cursor-pointer">×</button></span>`).join(" ");
-                  const optMD = '<option value="">+ Adicionar aula do Material Digital...</option>' + aulasBanco.map((ab, idx) => `<option value="${idx}">${escapeAttr(ab.aula + " - " + ab.titulo)} (${escapeAttr(ab.serie || "")} / ${escapeAttr(ab.bimestre || "")})</option>`).join("");
+                  const aulasReais = aulasBanco.filter(ab => !/^p[aá]g\.?/i.test((ab.aula || "").trim()));
+                  const optMD = '<option value="">+ Adicionar aula do Material Digital...</option>' + aulasReais.map((ab, idx) => {
+                    const m = (ab.aula || "").match(/\d+/);
+                    const num = m ? String(parseInt(m[0], 10)).padStart(2, "0") : ab.aula;
+                    return `<option value="${idx}">${escapeAttr(num + " - " + ab.titulo)} (${escapeAttr(ab.serie || "")} / ${escapeAttr(ab.bimestre || "")})</option>`;
+                  }).join("");
                   return `
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
                   <div class="lg:col-span-3 space-y-1.5">
@@ -1751,7 +1764,7 @@
           return;
         }
         encontrados.forEach(escolhida => {
-          const linhaMD = `${escolhida.aula} - ${escolhida.titulo}`;
+          const linhaMD = escolhida.aulaFormatada || `${String((extrairNumerosAulas(escolhida.aula)[0] || "")).padStart(2, "0")} - ${escolhida.titulo}`;
           if (!(aula.materialDigital || "").includes(linhaMD)) {
             aula.materialDigital = aula.materialDigital ? (aula.materialDigital + "\n" + linhaMD) : linhaMD;
           }
@@ -1790,10 +1803,11 @@
           const s = parseInt(el.dataset.s, 10);
           const a = parseInt(el.dataset.a, 10);
           const aula = estado.semanas[s].aulas[a];
-          const aulasBanco = obterAulasDoBanco(estado.componente || materiaAtiva, abaAtiva, estado.bimestre);
+          const aulasBanco = obterAulasDoBanco(estado.componente || materiaAtiva, abaAtiva, estado.bimestre)
+            .filter(ab => !/^p[aá]g\.?/i.test((ab.aula || "").trim()));
           const escolhida = aulasBanco[parseInt(el.value, 10)];
           if (escolhida) {
-            const linhaMD = `${escolhida.aula} - ${escolhida.titulo}`;
+            const linhaMD = escolhida.aulaFormatada || `${String((extrairNumerosAulas(escolhida.aula)[0] || "")).padStart(2, "0")} - ${escolhida.titulo}`;
             aula.materialDigital = aula.materialDigital ? (aula.materialDigital + "\n" + linhaMD) : linhaMD;
             const novaAE = (escolhida.ae ? escolhida.ae : "") + (escolhida.habilidades ? (escolhida.ae ? " (" + escolhida.habilidades + ")" : escolhida.habilidades) : "");
             if (novaAE && !(aula.aprendizagemEssencial || "").includes(novaAE)) {
@@ -2385,16 +2399,42 @@
         const aeMatch = text.match(/AE\s*\d+\s*[-–]\s*[^.]+\./g);
         const aeText = aeMatch ? aeMatch[0] : "";
 
-        aulasExtraidas.push({
-          serie: currentSerie,
-          bimestre: currentBim,
-          aula: "Pág. " + i,
-          titulo: "Conteúdo (" + currentSerie + " - " + currentBim + ")",
-          conteudo: text.slice(0, 420).trim() + (text.length > 420 ? "..." : ""),
-          objetivos: "",
-          habilidades: habs.join(", "),
-          ae: aeText
-        });
+        // Extrai aulas individuais (ex.: "Aula 01 - Aquecimento: Sistema de numeração decimal")
+        const aulaRegex = /(?:Aula|AULA)\s*0*(\d{1,3})\s*[-–:]\s*([^\n|•]{4,140})/g;
+        let matchAula;
+        let achouNaPagina = 0;
+        while ((matchAula = aulaRegex.exec(text)) !== null) {
+          const numPad = String(parseInt(matchAula[1], 10)).padStart(2, "0");
+          const titLimpo = matchAula[2].replace(/\s+/g, " ").trim();
+          // Evita duplicatas idênticas na mesma série/bimestre
+          const dup = aulasExtraidas.some(x => x.serie === currentSerie && x.bimestre === currentBim && x.aula === "Aula " + numPad && x.titulo === titLimpo);
+          if (!dup) {
+            aulasExtraidas.push({
+              serie: currentSerie,
+              bimestre: currentBim,
+              aula: "Aula " + numPad,
+              titulo: titLimpo,
+              conteudo: titLimpo,
+              objetivos: "",
+              habilidades: habs.join(", "),
+              ae: aeText
+            });
+            achouNaPagina++;
+          }
+        }
+        // Só usa fallback de texto da página se não encontrou nenhuma aula numerada
+        if (achouNaPagina === 0) {
+          aulasExtraidas.push({
+            serie: currentSerie,
+            bimestre: currentBim,
+            aula: "Pág. " + i,
+            titulo: "Conteúdo (" + currentSerie + " - " + currentBim + ")",
+            conteudo: text.slice(0, 420).trim() + (text.length > 420 ? "..." : ""),
+            objetivos: "",
+            habilidades: habs.join(", "),
+            ae: aeText
+          });
+        }
       }
 
       // Fallback: se nenhuma página bateu com os termos acima, importa qualquer página com texto
