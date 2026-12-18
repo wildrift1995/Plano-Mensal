@@ -228,6 +228,14 @@
               <option value="Orientação de Estudos Matemática"></option>
               <option value="Orientação de Estudos Português"></option>
               <option value="EMA"></option>
+              <option value="Filosofia"></option>
+              <option value="Sociologia"></option>
+              <option value="Biologia"></option>
+              <option value="Física"></option>
+              <option value="Química"></option>
+              <option value="Orientação de Estudos"></option>
+              <option value="Aprof. Linguagens e Humanas"></option>
+              <option value="Aprof. Natureza e Matemática"></option>
             </datalist>
           </div>
 
@@ -308,8 +316,44 @@
       "EMA"
     ];
 
+    // ==================== MATÉRIAS DO ENSINO MÉDIO ====================
+    const MATERIAS_MEDIO = [
+      "Língua Portuguesa",
+      "Matemática",
+      "Língua Inglesa",
+      "Arte",
+      "Educação Física",
+      "História",
+      "Geografia",
+      "Filosofia",
+      "Sociologia",
+      "Biologia",
+      "Física",
+      "Química",
+      "Projeto de Vida",
+      "Eletivas",
+      "Tecnologia e Inovação",
+      "Orientação de Estudos",
+      "Práticas Experimentais",
+      "Aprof. Linguagens e Humanas",
+      "Aprof. Natureza e Matemática"
+    ];
+
     function isEnsinoFundamental(ano) {
       return ["6º Ano", "7º Ano", "8º Ano", "9º Ano"].includes(ano);
+    }
+
+    function isEnsinoMedio(ano) {
+      return ["1º Ano", "2º Ano", "3º Ano"].includes(ano);
+    }
+
+    function getMateriasDoAno(ano) {
+      if (isEnsinoMedio(ano)) return MATERIAS_MEDIO;
+      return MATERIAS_FUNDAMENTAL;
+    }
+
+    function temMateriasSeparadas(ano) {
+      return isEnsinoFundamental(ano) || isEnsinoMedio(ano);
     }
 
     const SALAS_MAP_KEY = "jtm_salas_config_v1";
@@ -626,14 +670,14 @@
             <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between w-full">
               <span class="text-xs font-semibold text-slate-500">${escapeAttr(abaAtiva)}</span>
               <span class="inline-flex items-center gap-1 text-xs font-bold text-teal-700 group-hover:translate-x-1 transition">
-                ${isEnsinoFundamental(abaAtiva) ? "Ver matérias" : "Abrir plano"} <span>→</span>
+                ${temMateriasSeparadas(abaAtiva) ? "Ver matérias" : "Abrir plano"} <span>→</span>
               </span>
             </div>
           </div>
         `;
         btn.addEventListener("click", () => {
           salaAtiva = sala;
-          if (isEnsinoFundamental(abaAtiva)) {
+          if (temMateriasSeparadas(abaAtiva)) {
             irParaView("materias");
           } else {
             materiaAtiva = "";
@@ -667,7 +711,7 @@
       const grid = document.getElementById("gridMaterias");
       grid.innerHTML = "";
 
-      MATERIAS_FUNDAMENTAL.forEach(materia => {
+      getMateriasDoAno(abaAtiva).forEach(materia => {
         const preenchido = temPlanoMateriaSalvo(salaAtiva, materia);
         const btn = document.createElement("button");
         btn.type = "button";
@@ -695,7 +739,7 @@
     document.getElementById("btnVoltarSalasDeMaterias").addEventListener("click", () => irParaView("salas"));
 
     document.getElementById("btnVoltarSalas").addEventListener("click", () => {
-      if (isEnsinoFundamental(abaAtiva)) {
+      if (temMateriasSeparadas(abaAtiva)) {
         irParaView("materias");
       } else {
         irParaView("salas");
