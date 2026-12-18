@@ -1399,20 +1399,35 @@
     function obterAulasDoBanco(disciplinaFiltro, serieFiltro, bimestreFiltro) {
       let db = [];
       try { db = JSON.parse(localStorage.getItem("curriculo_priorizado_db_v1") || "[]"); } catch(e) {}
-      const dLow = (disciplinaFiltro || "").toLowerCase();
-      const sLow = (serieFiltro || "").toLowerCase();
-      const bLow = (bimestreFiltro || "").toLowerCase();
+      const dLow = (disciplinaFiltro || "").toLowerCase().trim();
+      const sLow = (serieFiltro || "").toLowerCase().replace(" ano", "").trim();
+      const bLow = (bimestreFiltro || "").toLowerCase().trim();
       let res = [];
+      // 1ª tentativa: disciplina + série + bimestre
       db.forEach(g => {
-        const matMatch = !dLow || (g.materia || "").toLowerCase().includes(dLow) || dLow.includes((g.materia || "").toLowerCase());
+        const gMat = (g.materia || "").toLowerCase();
+        const matMatch = !dLow || gMat.includes(dLow) || dLow.includes(gMat);
         (g.aulas || []).forEach(a => {
-          const serMatch = !sLow || (a.serie || "").toLowerCase().includes(sLow.replace(" ano", ""));
+          const serMatch = !sLow || (a.serie || "").toLowerCase().includes(sLow);
           const bimMatch = !bLow || (a.bimestre || "").toLowerCase().includes(bLow);
           if (matMatch && serMatch && bimMatch) {
             res.push({ ...a, materia: g.materia });
           }
         });
       });
+      // 2ª tentativa: se não achou, ignora o bimestre mas mantém disciplina + série
+      if (res.length === 0 && dLow) {
+        db.forEach(g => {
+          const gMat = (g.materia || "").toLowerCase();
+          if (gMat.includes(dLow) || dLow.includes(gMat)) {
+            (g.aulas || []).forEach(a => {
+              const serMatch = !sLow || (a.serie || "").toLowerCase().includes(sLow);
+              if (serMatch) res.push({ ...a, materia: g.materia });
+            });
+          }
+        });
+      }
+      // 3ª tentativa: retorna tudo do banco
       if (res.length === 0) {
         db.forEach(g => (g.aulas || []).forEach(a => res.push({ ...a, materia: g.materia })));
       }
@@ -1429,16 +1444,29 @@
       return nums;
     }
 
+    function extrairDescricaoDoTexto(texto, numAula) {
+      const t = String(texto || "");
+      // 1º: padrão "Aula 01 - Título" ou "1 - Título"
+      const padRegex = new RegExp("(?:Aula|AULA)?\\s*0*" + numAula + "\\s*[-–:.]\\s*([^\\n|•]{4,140})", "i");
+      const m1 = t.match(padRegex);
+      if (m1 && m1[1]) return m1[1].replace(/\s+/g, " ").trim();
+      // 2º: padrão de tabela Escopo-Sequência do PDF (ex.: "1 Aquecimento: Sistema de numeração decimal")
+      const escopoRegex = new RegExp("(?:^|\\s)0*" + numAula + "\\s+((?:Aquecimento|Desenvolvimento|Consolida[cç][aã]o|Revis[aã]o|Introdu[cç][aã]o|Aprofundamento|Sistematiza[cç][aã]o|Verifica[cç][aã]o|Avalia[cç][aã]o)\\s*:[^-–]{3,110})", "i");
+      const m2 = t.match(escopoRegex);
+      if (m2 && m2[1]) return m2[1].replace(/\s+/g, " ").trim();
+      return "";
+    }
+
     function buscarAulasPorNumeros(texto, disciplinaFiltro, serieFiltro, bimestreFiltro) {
       const nums = extrairNumerosAulas(texto);
       if (nums.length === 0) return [];
-      const base = obterAulasDoBanco(disciplinaFiltro, serieFiltro, bimestreFiltro)
-        .filter(ab => !/^p[aá]g\.?/i.test((ab.aula || "").trim()));
+      const base = obterAulasDoBanco(disciplinaFiltro, serieFiltro, bimestreFiltro);
       const encontrados = [];
       nums.forEach(n => {
         const pad = String(n).padStart(2, "0");
-        // 1º tenta achar registro estruturado "Aula XX"
+        // 1º tenta registro estruturado "Aula XX" (ignorando "Pág. X")
         let match = base.find(ab => {
+          if (/^p[aá]g\.?/i.test((ab.aula || "").trim())) return false;
           const m = (ab.aula || "").match(/\d+/);
           const aulaNum = m ? parseInt(m[0], 10) : NaN;
           return aulaNum === n || (ab.aula || "").toLowerCase().includes("aula " + pad);
@@ -1448,6 +1476,20 @@
             ...match,
             aulaFormatada: `${pad} - ${match.titulo}`
           });
+          return;
+        }
+        // 2º fallback inteligente: procura o número da aula dentro do texto de "conteudo" dos registros salvos
+        for (const ab of base) {
+          const desc = extrairDescricaoDoTexto(ab.conteudo || "", n) || extrairDescricaoDoTexto(ab.titulo || "", n);
+          if (desc) {
+            encontrados.push({
+              ...ab,
+              aula: "Aula " + pad,
+              titulo: desc,
+              aulaFormatada: `${pad} - ${desc}`
+            });
+            break;
+          }
         }
       });
       return encontrados;
@@ -2400,12 +2442,14 @@
         const aeText = aeMatch ? aeMatch[0] : "";
 
         // Extrai aulas individuais (ex.: "Aula 01 - Aquecimento: Sistema de numeração decimal")
-        const aulaRegex = /(?:Aula|AULA)\s*0*(\d{1,3})\s*[-–:]\s*([^\n|•]{4,140})/g;
+        const aulaRegex = /(?:Aula|AULA)\s*0*(\d{1,3})\s*[-–:]\s*([^\n|•]{4,140})|(?:^|\s)0*(\d{1,2})\s+((?:Aquecimento|Desenvolvimento|Consolida[cç][aã]o|Revis[aã]o|Introdu[cç][aã]o|Aprofundamento|Sistematiza[cç][aã]o|Verifica[cç][aã]o|Avalia[cç][aã]o)\s*:[^-–\n|•]{3,110})/gi;
         let matchAula;
         let achouNaPagina = 0;
         while ((matchAula = aulaRegex.exec(text)) !== null) {
-          const numPad = String(parseInt(matchAula[1], 10)).padStart(2, "0");
-          const titLimpo = matchAula[2].replace(/\s+/g, " ").trim();
+          const numRaw = matchAula[1] || matchAula[3];
+          const titRaw = matchAula[2] || matchAula[4] || "";
+          const numPad = String(parseInt(numRaw, 10)).padStart(2, "0");
+          const titLimpo = titRaw.replace(/\s+/g, " ").trim();
           // Evita duplicatas idênticas na mesma série/bimestre
           const dup = aulasExtraidas.some(x => x.serie === currentSerie && x.bimestre === currentBim && x.aula === "Aula " + numPad && x.titulo === titLimpo);
           if (!dup) {
