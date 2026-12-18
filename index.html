@@ -2591,17 +2591,25 @@ Dados do contexto atual:
 - Série/Ano: ${typeof abaAtiva !== "undefined" ? abaAtiva : ""}
 - Disciplina: ${typeof materiaAtiva !== "undefined" ? materiaAtiva : estado?.componente || ""}
 
+REGRA OBRIGATÓRIA DE VERIFICAÇÃO:
+Ao consultar os dados do Mapa Foco / Currículo Priorizado abaixo, considere e verifique SOMENTE estes 3 campos/seções (conforme o ano/série e o bimestre solicitados pelo professor):
+1. "Aprendizagem Essencial do Ano" (AE)
+2. "De olho no SAEB e SARESP" (para identificar o que precisa ser trabalhado na semana com os estudantes, incluindo as aulas do Material Digital)
+3. "Escopo-Sequência" (exatamente do ano/série e bimestre solicitados)
+
+Ignore qualquer outra seção ou informação fora desses 3 campos.
+
 Base de dados dos Mapas Foco / Currículo Priorizado salvos pelo professor:
-${contextoTexto || "(Nenhum dado pré-carregado; monte com base no currículo paulista)."}
+${contextoTexto || "(Nenhum dado pré-carregado; monte com base no currículo paulista seguindo os 3 campos acima)."}
 
 Responda ESTRITAMENTE em JSON válido, no formato:
 {
   "aulas": [
     {
       "dataHorario": "opcional, deixe vazio se não informado",
-      "materialDigital": "Ex.: Aula 01 - Título",
-      "aprendizagemEssencial": "AE e códigos de habilidades",
-      "desenvolvimento": "Passo a passo claro e objetivo da aula, incluindo metodologias e estratégias solicitadas"
+      "materialDigital": "Ex.: Aula 01 - Título (retirado do Escopo-Sequência / De olho no SAEB e SARESP)",
+      "aprendizagemEssencial": "Aprendizagem Essencial do Ano (AE) e códigos de habilidades correspondentes",
+      "desenvolvimento": "Passo a passo claro e objetivo da aula focado no que é indicado em De olho no SAEB e SARESP e no Escopo-Sequência"
     }
   ]
 }
