@@ -752,7 +752,7 @@
         professor: "",
         componente: nomeMateria || "",
         turma: nomeSala || "",
-        mes: "Outubro",
+        mes: "Fevereiro",
         bimestre: "4º Bimestre",
         semanas: [criarSemanaPadrao()]
       };
@@ -1100,7 +1100,7 @@
         professor: "Gabriel José Piovan Faria",
         componente: "Matemática",
         turma: "7º ano B",
-        mes: "Outubro",
+        mes: "Fevereiro",
         bimestre: "4º Bimestre",
         semanas: [
           {
@@ -1322,6 +1322,103 @@
       });
     });
 
+
+    // ==================== CALENDÁRIO 2027 (FEVEREIRO A DEZEMBRO) E HORÁRIOS ====================
+    const FERIADOS_2027 = [
+      { data: "08/02", label: "Ponto Facultativo – Carnaval (08/02)" },
+      { data: "09/02", label: "Feriado / Ponto Facultativo – Carnaval (09/02)" },
+      { data: "10/02", label: "Quarta-feira de Cinzas (10/02)" },
+      { data: "26/03", label: "Feriado Nacional – Sexta-feira Santa (26/03)" },
+      { data: "21/04", label: "Feriado Nacional – Tiradentes (21/04)" },
+      { data: "01/05", label: "Feriado Nacional – Dia do Trabalhador (01/05)" },
+      { data: "27/05", label: "Ponto Facultativo – Corpus Christi (27/05)" },
+      { data: "09/07", label: "Feriado Estadual SP – Revolução Constitucionalista (09/07)" },
+      { data: "07/09", label: "Feriado Nacional – Independência do Brasil (07/09)" },
+      { data: "12/10", label: "Feriado Nacional – N. Sra. Aparecida (12/10)" },
+      { data: "15/10", label: "Dia dos Professores (15/10)" },
+      { data: "28/10", label: "Dia do Servidor Público (28/10)" },
+      { data: "02/11", label: "Feriado Nacional – Finados (02/11)" },
+      { data: "15/11", label: "Feriado Nacional – Proclamação da República (15/11)" },
+      { data: "20/11", label: "Feriado Nacional – Consciência Negra (20/11)" },
+      { data: "25/12", label: "Feriado Nacional – Natal (25/12)" }
+    ];
+
+    const HORARIOS_ESCOLA = [
+      "07:00h – 7:50h",
+      "07:50h – 8:40h",
+      "08:40h – 9:30h",
+      "09:30h – 9:45h - intervalo",
+      "09:45h – 10:35h",
+      "10:35h – 11:25h",
+      "11:25h – 12:25h - almoço",
+      "12:25h – 13:15h",
+      "13:15h – 14:05h",
+      "14:05h – 14:20 - intervalo",
+      "14:20 – 15:10",
+      "15:10 – 16:00"
+    ];
+
+    const MESES_NUM = {
+      "Janeiro": 0, "Fevereiro": 1, "Março": 2, "Abril": 3, "Maio": 4, "Junho": 5,
+      "Julho": 6, "Agosto": 7, "Setembro": 8, "Outubro": 9, "Novembro": 10, "Dezembro": 11
+    };
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function fmtDM(d) { return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1); }
+
+    function gerarSemanasMes2027(mesNome) {
+      const mIdx = MESES_NUM[mesNome] !== undefined ? MESES_NUM[mesNome] : 1; // padrão Fevereiro
+      const ano = 2027;
+      const primeiroDia = new Date(ano, mIdx, 1);
+      const ultimoDia = new Date(ano, mIdx + 1, 0);
+      const semanas = [];
+      let atual = new Date(primeiroDia);
+      while (atual <= ultimoDia) {
+        const dow = atual.getDay(); // 0=dom, 6=sáb
+        if (dow === 0 || dow === 6) {
+          atual.setDate(atual.getDate() + 1);
+          continue;
+        }
+        const inicioSem = new Date(atual);
+        const diasUteis = [];
+        while (atual <= ultimoDia && atual.getDay() >= 1 && atual.getDay() <= 5) {
+          diasUteis.push(new Date(atual));
+          atual.setDate(atual.getDate() + 1);
+        }
+        const fimSem = diasUteis[diasUteis.length - 1];
+        const label = diasUteis.length === 1
+          ? fmtDM(inicioSem)
+          : `${fmtDM(inicioSem)} a ${fmtDM(fimSem)}`;
+        const datasDM = diasUteis.map(fmtDM);
+        const feriados = FERIADOS_2027.filter(f => datasDM.includes(f.data)).map(f => f.label);
+        semanas.push({ label, datasDM, feriados });
+      }
+      return semanas;
+    }
+
+    function obterAulasDoBanco(disciplinaFiltro, serieFiltro, bimestreFiltro) {
+      let db = [];
+      try { db = JSON.parse(localStorage.getItem("curriculo_priorizado_db_v1") || "[]"); } catch(e) {}
+      const dLow = (disciplinaFiltro || "").toLowerCase();
+      const sLow = (serieFiltro || "").toLowerCase();
+      const bLow = (bimestreFiltro || "").toLowerCase();
+      let res = [];
+      db.forEach(g => {
+        const matMatch = !dLow || (g.materia || "").toLowerCase().includes(dLow) || dLow.includes((g.materia || "").toLowerCase());
+        (g.aulas || []).forEach(a => {
+          const serMatch = !sLow || (a.serie || "").toLowerCase().includes(sLow.replace(" ano", ""));
+          const bimMatch = !bLow || (a.bimestre || "").toLowerCase().includes(bLow);
+          if (matMatch && serMatch && bimMatch) {
+            res.push({ ...a, materia: g.materia });
+          }
+        });
+      });
+      if (res.length === 0) {
+        db.forEach(g => (g.aulas || []).forEach(a => res.push({ ...a, materia: g.materia })));
+      }
+      return res;
+    }
+
     function escapeAttr(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1360,23 +1457,36 @@
             </div>
           </div>
 
+          ${(() => {
+            const semsMes = gerarSemanasMes2027(estado.mes || "Fevereiro");
+            const semInfo = semsMes.find(x => x.label === semana.periodo);
+            const alertaFeriado = semInfo && semInfo.feriados.length > 0 ? semInfo.feriados.join(" • ") : "";
+            const optSemanas = '<option value="">Selecione a semana...</option>' + semsMes.map(x => `<option value="${escapeAttr(x.label)}" ${semana.periodo === x.label ? "selected" : ""}>${escapeAttr(x.label)}${x.feriados.length ? " (⚠️ Feriado)" : ""}</option>`).join("");
+            const optAulasPrev = '<option value="">Selecione...</option>' + ["01","02","03","04","05"].map(n => `<option value="${n}" ${semana.aulasPrevistas === n ? "selected" : ""}>${n}</option>`).join("");
+            return `
           <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 bg-slate-50/40 border-b border-slate-100">
             <div class="md:col-span-3">
-              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Período da Semana</label>
-              <input type="text" data-sem-field="periodo" data-s="${sIdx}" value="${escapeAttr(semana.periodo)}" placeholder="Ex.: 05/10 a 09/10"
-                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Período da Semana (${escapeAttr(estado.mes || "Fevereiro")}/2027)</label>
+              <select data-sem-field="periodo" data-s="${sIdx}"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                ${optSemanas}
+              </select>
             </div>
             <div class="md:col-span-2">
               <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Aulas Previstas</label>
-              <input type="text" data-sem-field="aulasPrevistas" data-s="${sIdx}" value="${escapeAttr(semana.aulasPrevistas)}" placeholder="Ex.: 05"
-                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              <select data-sem-field="aulasPrevistas" data-s="${sIdx}"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                ${optAulasPrev}
+              </select>
             </div>
             <div class="md:col-span-7">
               <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Observações (Feriados, Conselho, etc.)</label>
+              ${alertaFeriado ? `<div class="mb-1.5 px-2.5 py-1.5 text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-lg">⚠️ Atenção! Esta semana coincide com: ${escapeAttr(alertaFeriado)}</div>` : ""}
               <textarea rows="2" data-sem-field="observacoes" data-s="${sIdx}" placeholder="Ex.: Feriado Nacional – 12/10"
                 class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(semana.observacoes)}</textarea>
             </div>
-          </div>
+          </div>`;
+          })()}
         `;
 
         let aulasHtml = `<div class="p-5 space-y-4">`;
@@ -1433,25 +1543,47 @@
                   </button>
                 </div>
 
+                ${(() => {
+                  const semsMes = gerarSemanasMes2027(estado.mes || "Fevereiro");
+                  const semInfo = semsMes.find(x => x.label === semana.periodo);
+                  const datasSemana = semInfo ? semInfo.datasDM : semsMes.flatMap(x => x.datasDM);
+                  const aulasBanco = obterAulasDoBanco(estado.componente || materiaAtiva, abaAtiva, estado.bimestre);
+                  const optDatas = '<option value="">Data...</option>' + datasSemana.map(d => `<option value="${escapeAttr(d)}" ${aula.dataSelecionada === d ? "selected" : ""}>${escapeAttr(d)}</option>`).join("");
+                  const optHorarios = '<option value="">Horário...</option>' + HORARIOS_ESCOLA.map(h => `<option value="${escapeAttr(h)}" ${aula.horarioSelecionado === h ? "selected" : ""}>${escapeAttr(h)}</option>`).join("");
+                  const optMD = '<option value="">+ Adicionar aula do Material Digital...</option>' + aulasBanco.map((ab, idx) => `<option value="${idx}">${escapeAttr(ab.aula + " - " + ab.titulo)} (${escapeAttr(ab.serie || "")} / ${escapeAttr(ab.bimestre || "")})</option>`).join("");
+                  return `
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-                  <div class="lg:col-span-2">
-                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Data e Horário</label>
-                    <textarea rows="3" data-aula-field="dataHorario" data-s="${sIdx}" data-a="${aIdx}" placeholder="02/10&#10;14:20 às 16:00"
-                      class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.dataHorario)}</textarea>
+                  <div class="lg:col-span-3 space-y-1.5">
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase">Data e Horário</label>
+                    <select data-select-data="1" data-s="${sIdx}" data-a="${aIdx}"
+                      class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                      ${optDatas}
+                    </select>
+                    <select data-select-horario="1" data-s="${sIdx}" data-a="${aIdx}"
+                      class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                      ${optHorarios}
+                    </select>
+                    <textarea rows="2" data-aula-field="dataHorario" data-s="${sIdx}" data-a="${aIdx}" placeholder="Data / Horário"
+                      class="w-full px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none">${escapeAttr(aula.dataHorario)}</textarea>
                   </div>
 
-                  <div class="lg:col-span-5">
-                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Número e Título do Material Digital</label>
-                    <textarea rows="3" data-aula-field="materialDigital" data-s="${sIdx}" data-a="${aIdx}" placeholder="Aula 01 - Explorando o conceito de ângulo."
+                  <div class="lg:col-span-5 space-y-1.5">
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase">Número e Título do Material Digital</label>
+                    <select data-add-md="1" data-s="${sIdx}" data-a="${aIdx}"
+                      class="w-full px-2.5 py-1.5 text-xs bg-blue-50 border border-blue-200 rounded-lg text-blue-900 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                      ${optMD}
+                    </select>
+                    <textarea rows="3" data-aula-field="materialDigital" data-s="${sIdx}" data-a="${aIdx}" placeholder="Selecione acima para adicionar (pode adicionar mais de uma aula por campo)"
                       class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.materialDigital)}</textarea>
                   </div>
 
-                  <div class="lg:col-span-5">
-                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Aprendizagem Essencial*</label>
-                    <textarea rows="3" data-aula-field="aprendizagemEssencial" data-s="${sIdx}" data-a="${aIdx}" placeholder="AE12 - Calcular medidas de ângulos internos e externos..."
+                  <div class="lg:col-span-4">
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Aprendizagem Essencial* (automática)</label>
+                    <textarea rows="5" data-aula-field="aprendizagemEssencial" data-s="${sIdx}" data-a="${aIdx}" placeholder="Preenchida automaticamente ao selecionar a aula do Material Digital..."
                       class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.aprendizagemEssencial)}</textarea>
                   </div>
-                </div>
+                </div>`;
+                })()}
 
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Desenvolvimento (Passo a passo, metodologias e estratégias)</label>
@@ -1491,10 +1623,67 @@
       });
 
       container.querySelectorAll("[data-sem-field]").forEach(el => {
-        el.addEventListener("input", () => {
+        const handler = () => {
           const s = parseInt(el.dataset.s, 10);
           estado.semanas[s][el.dataset.semField] = el.value;
+          if (el.dataset.semField === "periodo") {
+            const semsMes = gerarSemanasMes2027(estado.mes || "Fevereiro");
+            const info = semsMes.find(x => x.label === el.value);
+            if (info && info.feriados.length > 0 && !(estado.semanas[s].observacoes || "").trim()) {
+              estado.semanas[s].observacoes = info.feriados.join("\n");
+            }
+            salvarLocal();
+            renderSemanas();
+            return;
+          }
           salvarLocal();
+        };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
+      });
+
+      container.querySelectorAll("[data-select-data]").forEach(el => {
+        el.addEventListener("change", () => {
+          const s = parseInt(el.dataset.s, 10);
+          const a = parseInt(el.dataset.a, 10);
+          const aula = estado.semanas[s].aulas[a];
+          aula.dataSelecionada = el.value;
+          aula.dataHorario = [aula.dataSelecionada || "", aula.horarioSelecionado || ""].filter(Boolean).join("\n");
+          salvarLocal();
+          renderSemanas();
+        });
+      });
+
+      container.querySelectorAll("[data-select-horario]").forEach(el => {
+        el.addEventListener("change", () => {
+          const s = parseInt(el.dataset.s, 10);
+          const a = parseInt(el.dataset.a, 10);
+          const aula = estado.semanas[s].aulas[a];
+          aula.horarioSelecionado = el.value;
+          aula.dataHorario = [aula.dataSelecionada || "", aula.horarioSelecionado || ""].filter(Boolean).join("\n");
+          salvarLocal();
+          renderSemanas();
+        });
+      });
+
+      container.querySelectorAll("[data-add-md]").forEach(el => {
+        el.addEventListener("change", () => {
+          if (el.value === "") return;
+          const s = parseInt(el.dataset.s, 10);
+          const a = parseInt(el.dataset.a, 10);
+          const aula = estado.semanas[s].aulas[a];
+          const aulasBanco = obterAulasDoBanco(estado.componente || materiaAtiva, abaAtiva, estado.bimestre);
+          const escolhida = aulasBanco[parseInt(el.value, 10)];
+          if (escolhida) {
+            const linhaMD = `${escolhida.aula} - ${escolhida.titulo}`;
+            aula.materialDigital = aula.materialDigital ? (aula.materialDigital + "\n" + linhaMD) : linhaMD;
+            const novaAE = (escolhida.ae ? escolhida.ae : "") + (escolhida.habilidades ? (escolhida.ae ? " (" + escolhida.habilidades + ")" : escolhida.habilidades) : "");
+            if (novaAE && !(aula.aprendizagemEssencial || "").includes(novaAE)) {
+              aula.aprendizagemEssencial = aula.aprendizagemEssencial ? (aula.aprendizagemEssencial + "\n" + novaAE) : novaAE;
+            }
+          }
+          salvarLocal();
+          renderSemanas();
         });
       });
 
@@ -2609,7 +2798,7 @@ Responda ESTRITAMENTE em JSON válido, no formato:
       "dataHorario": "opcional, deixe vazio se não informado",
       "materialDigital": "Ex.: Aula 01 - Título (retirado do Escopo-Sequência / De olho no SAEB e SARESP)",
       "aprendizagemEssencial": "Aprendizagem Essencial do Ano (AE) e códigos de habilidades correspondentes",
-      "desenvolvimento": "Passo a passo claro e objetivo da aula focado no que é indicado em De olho no SAEB e SARESP e no Escopo-Sequência"
+      "desenvolvimento": "Passo a passo humanizado e conciso (com Começo, Meio e Final bem claros, sem ficar longo demais para não estourar a tabela na exportação Word), focado no que é indicado em De olho no SAEB e SARESP e no Escopo-Sequência"
     }
   ]
 }
