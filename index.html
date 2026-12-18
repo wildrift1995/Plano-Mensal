@@ -17,125 +17,205 @@
       font-weight: 600;
       color: #1e3a8a;
     }
+    .tab-btn-active {
+      background-color: #1e40af;
+      color: #ffffff;
+      border-color: #1e40af;
+      box-shadow: 0 2px 6px rgba(30, 64, 175, 0.25);
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-800">
 
-  <!-- ==================== CABEÇALHO SUPERIOR ==================== -->
-  <header class="bg-gradient-to-r from-blue-800 via-blue-900 to-indigo-950 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-      <div>
-        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          Painel de Controle • Plano de Aula Mensal
+  <!-- ==================== TELA DE LOGIN ==================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 via-blue-950 to-slate-900 p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8 border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-100 text-blue-800 text-2xl mb-3">
+          📘
         </div>
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
-          E.E. José Theodoro de Moraes
-        </h1>
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-700">Acesso Restrito</p>
+        <h1 class="text-2xl font-extrabold text-slate-900 mt-1">E.E. José Theodoro de Moraes</h1>
+        <p class="text-sm text-slate-500 mt-1">Painel de Controle • Plano de Aula Mensal</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnNovoPlano" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition cursor-pointer">
-          <span>🆕</span> Novo Plano
-        </button>
+      <form id="formLogin" class="space-y-4">
+        <div>
+          <label for="loginUser" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Usuário</label>
+          <input id="loginUser" type="text" autocomplete="username" placeholder="Digite seu usuário"
+            class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" required />
+        </div>
 
-        <button id="btnCarregarExemplo" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm transition cursor-pointer">
-          <span>📋</span> Carregar Exemplo (7º B - Outubro)
-        </button>
+        <div>
+          <label for="loginPass" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Senha</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Digite sua senha"
+            class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" required />
+        </div>
 
-        <button id="btnExportarDocx" type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-md transition cursor-pointer">
-          <span>📄</span> Exportar em Word (.docx)
+        <p id="loginErro" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-center">
+          Usuário ou senha incorretos. Tente novamente.
+        </p>
+
+        <button type="submit"
+          class="w-full py-2.5 text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-xl shadow-md transition cursor-pointer">
+          Entrar no Painel
         </button>
-      </div>
+      </form>
     </div>
-  </header>
+  </div>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- ==================== PAINEL PRINCIPAL (OCULTO ATÉ LOGIN) ==================== -->
+  <div id="appScreen" class="hidden min-h-screen flex flex-col">
 
-    <!-- ==================== 1. DADOS GERAIS (CABEÇALHO DO PLANO) ==================== -->
-    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+    <!-- CABEÇALHO SUPERIOR -->
+    <header class="bg-gradient-to-r from-blue-800 via-blue-900 to-indigo-950 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">1. Identificação do Plano de Aula</h2>
-          <p class="text-xs text-slate-500">Essas informações serão repetidas automaticamente no topo de cada semana no arquivo Word (.docx).</p>
-        </div>
-        <span id="statusSalvo" class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-          ● Rascunho salvo neste navegador
-        </span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div>
-          <label for="inpEscola" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Escola</label>
-          <input id="inpEscola" type="text" value="JOSÉ THEODORO DE MORAES"
-            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Painel de Controle • Plano de Aula Mensal
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
+            E.E. José Theodoro de Moraes
+          </h1>
         </div>
 
-        <div>
-          <label for="inpProfessor" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Professor(a)</label>
-          <input id="inpProfessor" type="text" placeholder="Ex.: Gabriel José Piovan Faria"
-            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
-        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnNovoPlano" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition cursor-pointer">
+            <span>🆕</span> Novo Plano
+          </button>
 
-        <div>
-          <label for="inpComponente" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Componente Curricular</label>
-          <input id="inpComponente" type="text" placeholder="Ex.: Matemática"
-            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
-        </div>
+          <button id="btnCarregarExemplo" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm transition cursor-pointer">
+            <span>📋</span> Exemplo (7º B)
+          </button>
 
-        <div>
-          <label for="inpTurma" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Turma</label>
-          <input id="inpTurma" type="text" placeholder="Ex.: 7º ano B"
-            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
-        </div>
+          <button id="btnExportarDocx" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-md transition cursor-pointer">
+            <span>📄</span> Exportar Word (.docx)
+          </button>
 
-        <div>
-          <label for="inpMes" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Mês</label>
-          <select id="inpMes"
-            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
-            <option>Janeiro</option><option>Fevereiro</option><option>Março</option>
-            <option>Abril</option><option>Maio</option><option>Junho</option>
-            <option>Julho</option><option>Agosto</option><option>Setembro</option>
-            <option selected>Outubro</option><option>Novembro</option><option>Dezembro</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="inpBimestre" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Bimestre</label>
-          <select id="inpBimestre"
-            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
-            <option>1º Bimestre</option>
-            <option>2º Bimestre</option>
-            <option>3º Bimestre</option>
-            <option selected>4º Bimestre</option>
-          </select>
+          <button id="btnSair" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-rose-600/90 hover:bg-rose-700 text-white rounded-lg transition cursor-pointer">
+            Sair
+          </button>
         </div>
       </div>
-    </section>
 
-    <!-- ==================== 2. SEMANAS E AULAS ==================== -->
-    <section class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">2. Semanas e Aulas</h2>
-          <p class="text-xs text-slate-500">Adicione as semanas do mês e as aulas de cada semana. Você pode marcar os itens de Acompanhamento e Acessibilidade com um clique.</p>
+      <!-- BARRA DE ABAS DOS ANOS/SÉRIES -->
+      <nav class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1 shrink-0">Série / Ano:</span>
+          <div id="abasContainer" class="flex items-center gap-1.5"></div>
         </div>
-        <button id="btnAdicionarSemana" type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">
-          <span>➕</span> Adicionar Semana
-        </button>
-      </div>
+      </nav>
+    </header>
 
-      <div id="semanasContainer" class="space-y-5"></div>
-    </section>
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
 
-  </main>
+      <!-- 1. DADOS GERAIS (CABEÇALHO DO PLANO) -->
+      <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">
+              1. Identificação do Plano de Aula — <span id="tituloAbaAtiva" class="text-blue-700">6º Ano</span>
+            </h2>
+            <p class="text-xs text-slate-500">Cada aba salva seu próprio plano de aula separadamente no navegador e exporta o cabeçalho no topo de cada semana no Word.</p>
+          </div>
+          <span id="statusSalvo" class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+            ● Rascunho salvo neste navegador
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="inpEscola" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Escola</label>
+            <input id="inpEscola" type="text" value="JOSÉ THEODORO DE MORAES"
+              class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+
+          <div>
+            <label for="inpProfessor" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Professor(a)</label>
+            <input id="inpProfessor" type="text" placeholder="Ex.: Gabriel José Piovan Faria"
+              class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+
+          <div>
+            <label for="inpComponente" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Componente Curricular</label>
+            <input id="inpComponente" type="text" placeholder="Ex.: Matemática"
+              class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+
+          <div>
+            <label for="inpTurma" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Turma</label>
+            <input id="inpTurma" type="text" placeholder="Ex.: 7º ano B"
+              class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+
+          <div>
+            <label for="inpMes" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Mês</label>
+            <select id="inpMes"
+              class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option>Janeiro</option><option>Fevereiro</option><option>Março</option>
+              <option>Abril</option><option>Maio</option><option>Junho</option>
+              <option>Julho</option><option>Agosto</option><option>Setembro</option>
+              <option selected>Outubro</option><option>Novembro</option><option>Dezembro</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inpBimestre" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Bimestre</label>
+            <select id="inpBimestre"
+              class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option>1º Bimestre</option>
+              <option>2º Bimestre</option>
+              <option>3º Bimestre</option>
+              <option selected>4º Bimestre</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SEMANAS E AULAS -->
+      <section class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">2. Semanas e Aulas</h2>
+            <p class="text-xs text-slate-500">Adicione as semanas do mês e as aulas da aba <strong id="subtituloAbaAtiva">6º Ano</strong>.</p>
+          </div>
+          <button id="btnAdicionarSemana" type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">
+            <span>➕</span> Adicionar Semana
+          </button>
+        </div>
+
+        <div id="semanasContainer" class="space-y-5"></div>
+      </section>
+
+    </main>
+  </div>
 
   <script>
-    // Opções padrão exatamente conforme o modelo Word anexado
+    // ==================== CONFIGURAÇÃO DE LOGIN ====================
+    const ADMIN_USER = "adm";
+    const ADMIN_PASS = "adm";
+    const SESSION_KEY = "jtm_auth_logado";
+
+    // ==================== ABAS DISPONÍVEIS ====================
+    const ABAS_ANOS = [
+      "6º Ano",
+      "7º Ano",
+      "8º Ano",
+      "9º Ano",
+      "1º Ano",
+      "2º Ano",
+      "3º Ano"
+    ];
+
+    let abaAtiva = ABAS_ANOS[0];
+
+    // Opções padrão conforme o modelo Word anexado
     const OPCOES_ACOMPANHAMENTO = [
       "Participação e engajamento nas atividades",
       "Realização de exercícios individuais e coletivos",
@@ -153,17 +233,9 @@
       "Técnicas de leitura"
     ];
 
-    const STORAGE_KEY = "jtm_plano_aula_v1";
+    const STORAGE_KEY_PREFIX = "jtm_plano_aula_v2_";
 
-    let estado = {
-      escola: "JOSÉ THEODORO DE MORAES",
-      professor: "",
-      componente: "",
-      turma: "",
-      mes: "Outubro",
-      bimestre: "4º Bimestre",
-      semanas: []
-    };
+    let estado = criarEstadoInicial(abaAtiva);
 
     function criarAulaPadrao() {
       return {
@@ -171,9 +243,9 @@
         materialDigital: "",
         aprendizagemEssencial: "",
         desenvolvimento: "",
-        acompanhamento: [0, 1, 2, 3], // 4 primeiros marcados por padrão (igual ao modelo)
+        acompanhamento: [0, 1, 2, 3],
         acompanhamentoOutros: "",
-        acessibilidade: [0, 1], // 2 primeiros marcados por padrão (igual ao modelo)
+        acessibilidade: [0, 1],
         acessibilidadeOutros: "",
         isEventoEspecial: false,
         eventoTexto: ""
@@ -189,6 +261,109 @@
       };
     }
 
+    function criarEstadoInicial(nomeAba) {
+      return {
+        escola: "JOSÉ THEODORO DE MORAES",
+        professor: "",
+        componente: "",
+        turma: nomeAba || "",
+        mes: "Outubro",
+        bimestre: "4º Bimestre",
+        semanas: [criarSemanaPadrao()]
+      };
+    }
+
+    function getStorageKey(nomeAba) {
+      return STORAGE_KEY_PREFIX + nomeAba.replace(/\s+/g, "_");
+    }
+
+    function salvarLocal() {
+      try {
+        localStorage.setItem(getStorageKey(abaAtiva), JSON.stringify(estado));
+        const badge = document.getElementById("statusSalvo");
+        badge.textContent = `● Rascunho (${abaAtiva}) salvo agora`;
+        setTimeout(() => { badge.textContent = "● Rascunho salvo neste navegador"; }, 1800);
+      } catch (e) {}
+    }
+
+    function carregarLocal(nomeAba) {
+      try {
+        const raw = localStorage.getItem(getStorageKey(nomeAba));
+        if (raw) {
+          estado = JSON.parse(raw);
+          return;
+        }
+      } catch (e) {}
+      estado = criarEstadoInicial(nomeAba);
+    }
+
+    // ==================== CONTROLE DE LOGIN ====================
+    function verificarSessao() {
+      const logado = sessionStorage.getItem(SESSION_KEY) === "true";
+      if (logado) {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+        renderAbas();
+        carregarLocal(abaAtiva);
+        sincronizarCabecalhoInputs();
+        renderSemanas();
+      } else {
+        document.getElementById("loginScreen").classList.remove("hidden");
+        document.getElementById("appScreen").classList.add("hidden");
+      }
+    }
+
+    document.getElementById("formLogin").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("loginUser").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const erro = document.getElementById("loginErro");
+
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        erro.classList.add("hidden");
+        sessionStorage.setItem(SESSION_KEY, "true");
+        verificarSessao();
+      } else {
+        erro.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btnSair").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("loginPass").value = "";
+      verificarSessao();
+    });
+
+    // ==================== CONTROLE DE ABAS ====================
+    function renderAbas() {
+      const container = document.getElementById("abasContainer");
+      container.innerHTML = "";
+
+      ABAS_ANOS.forEach(ano => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const ativo = ano === abaAtiva;
+        btn.textContent = ano;
+        btn.className = ativo
+          ? "px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg border transition cursor-pointer shrink-0 tab-btn-active"
+          : "px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition cursor-pointer shrink-0";
+
+        btn.addEventListener("click", () => {
+          salvarLocal();
+          abaAtiva = ano;
+          carregarLocal(abaAtiva);
+          renderAbas();
+          sincronizarCabecalhoInputs();
+          renderSemanas();
+        });
+        container.appendChild(btn);
+      });
+
+      document.getElementById("tituloAbaAtiva").textContent = abaAtiva;
+      document.getElementById("subtituloAbaAtiva").textContent = abaAtiva;
+    }
+
+    // ==================== DADOS DE EXEMPLO ====================
     function obterExemplo7BOutubro() {
       return {
         escola: "JOSÉ THEODORO DE MORAES",
@@ -393,26 +568,6 @@
       };
     }
 
-    function salvarLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-        const badge = document.getElementById("statusSalvo");
-        badge.textContent = "● Rascunho salvo agora";
-        setTimeout(() => { badge.textContent = "● Rascunho salvo neste navegador"; }, 1800);
-      } catch (e) {}
-    }
-
-    function carregarLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          estado = JSON.parse(raw);
-          return;
-        }
-      } catch (e) {}
-      estado.semanas = [criarSemanaPadrao()];
-    }
-
     function sincronizarCabecalhoInputs() {
       document.getElementById("inpEscola").value = estado.escola || "JOSÉ THEODORO DE MORAES";
       document.getElementById("inpProfessor").value = estado.professor || "";
@@ -453,7 +608,6 @@
         const card = document.createElement("div");
         card.className = "bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden";
 
-        // Cabeçalho da Semana
         const headerHtml = `
           <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
@@ -470,7 +624,7 @@
                 + Feriado / Conselho
               </button>
               <button type="button" data-action="del-semana" data-s="${sIdx}"
-                class="px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition cursor-pointer" title="Remover esta semana">
+                class="px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition cursor-pointer">
                 Remover Semana
               </button>
             </div>
@@ -495,7 +649,6 @@
           </div>
         `;
 
-        // Lista de Aulas da Semana
         let aulasHtml = `<div class="p-5 space-y-4">`;
         semana.aulas.forEach((aula, aIdx) => {
           if (aula.isEventoEspecial) {
@@ -601,7 +754,6 @@
         container.appendChild(card);
       });
 
-      // Eventos delegados de atualização
       container.querySelectorAll("[data-sem-field]").forEach(el => {
         el.addEventListener("input", () => {
           const s = parseInt(el.dataset.s, 10);
@@ -665,7 +817,6 @@
       });
     }
 
-    // Botões do Topo
     document.getElementById("btnAdicionarSemana").addEventListener("click", () => {
       estado.semanas.push(criarSemanaPadrao());
       salvarLocal();
@@ -673,7 +824,7 @@
     });
 
     document.getElementById("btnCarregarExemplo").addEventListener("click", () => {
-      if (confirm("Carregar os dados do exemplo (7º B - Matemática - Outubro)? Isso substituirá o rascunho atual.")) {
+      if (confirm(`Carregar os dados do exemplo (7º B - Matemática - Outubro) na aba "${abaAtiva}"? Isso substituirá o rascunho atual desta aba.`)) {
         estado = obterExemplo7BOutubro();
         sincronizarCabecalhoInputs();
         salvarLocal();
@@ -682,26 +833,18 @@
     });
 
     document.getElementById("btnNovoPlano").addEventListener("click", () => {
-      if (confirm("Deseja limpar o formulário e iniciar um novo plano em branco?")) {
-        estado = {
-          escola: "JOSÉ THEODORO DE MORAES",
-          professor: "",
-          componente: "",
-          turma: "",
-          mes: "Outubro",
-          bimestre: "4º Bimestre",
-          semanas: [criarSemanaPadrao()]
-        };
+      if (confirm(`Deseja limpar o formulário da aba "${abaAtiva}" e iniciar um novo plano em branco?`)) {
+        estado = criarEstadoInicial(abaAtiva);
         sincronizarCabecalhoInputs();
         salvarLocal();
         renderSemanas();
       }
     });
 
-    // ==================== EXPORTAÇÃO PARA WORD (.DOCX) FIEL AO MODELO ====================
+    // ==================== EXPORTAÇÃO PARA WORD (.DOCX) ====================
     function makeParagraphs(text, options = {}) {
       const lines = String(text || "").split("\n");
-      const { Document, Paragraph, TextRun, AlignmentType } = window.docx;
+      const { Paragraph, TextRun, AlignmentType } = window.docx;
       return lines.map(line => new Paragraph({
         alignment: options.alignment || AlignmentType.LEFT,
         spacing: { before: 20, after: 20 },
@@ -709,7 +852,7 @@
           new TextRun({
             text: line,
             bold: Boolean(options.bold),
-            size: options.size || 16, // 8pt
+            size: options.size || 16,
             font: "Arial",
             color: options.color || "1E293B"
           })
@@ -757,14 +900,11 @@
       };
 
       const cellMargins = { top: 80, bottom: 80, left: 100, right: 100 };
-
       const children = [];
 
       estado.semanas.forEach((semana, sIdx) => {
-        // Tabela de cabeçalho + semana (9 colunas para alinhar exatamente como no modelo)
         const rows = [];
 
-        // Linha 1: PLANO DE AULA
         rows.push(new TableRow({
           children: [
             new TableCell({
@@ -777,7 +917,6 @@
           ]
         }));
 
-        // Linha 2: Rótulos de Identificação
         rows.push(new TableRow({
           children: ["ESCOLA", "PROFESSOR", "COMPONENTE CURRICULAR", "TURMA", "MÊS", "BIMESTRE"].map(lbl =>
             new TableCell({
@@ -790,7 +929,6 @@
           )
         }));
 
-        // Linha 3: Valores de Identificação
         rows.push(new TableRow({
           children: [
             estado.escola,
@@ -809,7 +947,6 @@
           )
         }));
 
-        // Linha 4: SEMANA | período | AULAS PREVISTAS | qtd | OBSERVAÇÕES | texto
         rows.push(new TableRow({
           children: [
             new TableCell({
@@ -854,7 +991,6 @@
           ]
         }));
 
-        // Linha 5: Cabeçalho das Aulas
         rows.push(new TableRow({
           tableHeader: true,
           children: [
@@ -876,7 +1012,6 @@
           )
         }));
 
-        // Linhas das Aulas
         semana.aulas.forEach(aula => {
           if (aula.isEventoEspecial) {
             rows.push(new TableRow({
@@ -967,7 +1102,7 @@
       });
 
       const blob = await Packer.toBlob(doc);
-      const turmaLimpa = (estado.turma || "Turma").replace(/[^\w\sÀ-ú-]/g, "").trim();
+      const turmaLimpa = (estado.turma || abaAtiva).replace(/[^\w\sÀ-ú-]/g, "").trim();
       const compLimpo = (estado.componente || "Componente").replace(/[^\w\sÀ-ú-]/g, "").trim();
       const mesLimpo = (estado.mes || "Mes").replace(/[^\w\sÀ-ú-]/g, "").trim();
 
@@ -981,10 +1116,8 @@
       URL.revokeObjectURL(url);
     });
 
-    // Inicialização
-    carregarLocal();
-    sincronizarCabecalhoInputs();
-    renderSemanas();
+    // Inicializa verificando se já está logado nesta sessão
+    verificarSessao();
   </script>
 </body>
 </html>
