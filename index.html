@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Plano de Aula — E.E. José Theodoro de Moraes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Biblioteca para exportar diretamente em Word (.docx) no navegador -->
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #edf2f7;
+    }
+    .checkbox-card input:checked + span {
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+  <!-- ==================== CABEÇALHO SUPERIOR ==================== -->
+  <header class="bg-gradient-to-r from-blue-800 via-blue-900 to-indigo-950 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Painel de Controle • Plano de Aula Mensal
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
+          E.E. José Theodoro de Moraes
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnNovoPlano" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition cursor-pointer">
+          <span>🆕</span> Novo Plano
+        </button>
+
+        <button id="btnCarregarExemplo" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm transition cursor-pointer">
+          <span>📋</span> Carregar Exemplo (7º B - Outubro)
+        </button>
+
+        <button id="btnExportarDocx" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-md transition cursor-pointer">
+          <span>📄</span> Exportar em Word (.docx)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== 1. DADOS GERAIS (CABEÇALHO DO PLANO) ==================== -->
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Identificação do Plano de Aula</h2>
+          <p class="text-xs text-slate-500">Essas informações serão repetidas automaticamente no topo de cada semana no arquivo Word (.docx).</p>
+        </div>
+        <span id="statusSalvo" class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+          ● Rascunho salvo neste navegador
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <label for="inpEscola" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Escola</label>
+          <input id="inpEscola" type="text" value="JOSÉ THEODORO DE MORAES"
+            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <div>
+          <label for="inpProfessor" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Professor(a)</label>
+          <input id="inpProfessor" type="text" placeholder="Ex.: Gabriel José Piovan Faria"
+            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <div>
+          <label for="inpComponente" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Componente Curricular</label>
+          <input id="inpComponente" type="text" placeholder="Ex.: Matemática"
+            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <div>
+          <label for="inpTurma" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Turma</label>
+          <input id="inpTurma" type="text" placeholder="Ex.: 7º ano B"
+            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <div>
+          <label for="inpMes" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Mês</label>
+          <select id="inpMes"
+            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option>Janeiro</option><option>Fevereiro</option><option>Março</option>
+            <option>Abril</option><option>Maio</option><option>Junho</option>
+            <option>Julho</option><option>Agosto</option><option>Setembro</option>
+            <option selected>Outubro</option><option>Novembro</option><option>Dezembro</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="inpBimestre" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Bimestre</label>
+          <select id="inpBimestre"
+            class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option>1º Bimestre</option>
+            <option>2º Bimestre</option>
+            <option>3º Bimestre</option>
+            <option selected>4º Bimestre</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SEMANAS E AULAS ==================== -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Semanas e Aulas</h2>
+          <p class="text-xs text-slate-500">Adicione as semanas do mês e as aulas de cada semana. Você pode marcar os itens de Acompanhamento e Acessibilidade com um clique.</p>
+        </div>
+        <button id="btnAdicionarSemana" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">
+          <span>➕</span> Adicionar Semana
+        </button>
+      </div>
+
+      <div id="semanasContainer" class="space-y-5"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // Opções padrão exatamente conforme o modelo Word anexado
+    const OPCOES_ACOMPANHAMENTO = [
+      "Participação e engajamento nas atividades",
+      "Realização de exercícios individuais e coletivos",
+      "Participação em atividades práticas",
+      "Verificação da autonomia na realização das atividades",
+      "Acompanhamento das produções escritas"
+    ];
+
+    const OPCOES_ACESSIBILIDADE = [
+      "Recursos audiovisuais",
+      "Adaptação do tempo, linguagem e/ou escrita",
+      "Adaptação e flexibilização de espaços, materiais e regras",
+      "Agrupamento produtivo",
+      "Material concreto",
+      "Técnicas de leitura"
+    ];
+
+    const STORAGE_KEY = "jtm_plano_aula_v1";
+
+    let estado = {
+      escola: "JOSÉ THEODORO DE MORAES",
+      professor: "",
+      componente: "",
+      turma: "",
+      mes: "Outubro",
+      bimestre: "4º Bimestre",
+      semanas: []
+    };
+
+    function criarAulaPadrao() {
+      return {
+        dataHorario: "",
+        materialDigital: "",
+        aprendizagemEssencial: "",
+        desenvolvimento: "",
+        acompanhamento: [0, 1, 2, 3], // 4 primeiros marcados por padrão (igual ao modelo)
+        acompanhamentoOutros: "",
+        acessibilidade: [0, 1], // 2 primeiros marcados por padrão (igual ao modelo)
+        acessibilidadeOutros: "",
+        isEventoEspecial: false,
+        eventoTexto: ""
+      };
+    }
+
+    function criarSemanaPadrao() {
+      return {
+        periodo: "",
+        aulasPrevistas: "",
+        observacoes: "",
+        aulas: [criarAulaPadrao()]
+      };
+    }
+
+    function obterExemplo7BOutubro() {
+      return {
+        escola: "JOSÉ THEODORO DE MORAES",
+        professor: "Gabriel José Piovan Faria",
+        componente: "Matemática",
+        turma: "7º ano B",
+        mes: "Outubro",
+        bimestre: "4º Bimestre",
+        semanas: [
+          {
+            periodo: "01/10 a 02/10",
+            aulasPrevistas: "",
+            observacoes: "",
+            aulas: [
+              {
+                dataHorario: "02/10\n14:20 às 16:00",
+                materialDigital: "Aula 01 - Explorando o conceito de ângulo.",
+                aprendizagemEssencial: "AE12 - Calcular medidas de ângulos internos e externos de polígonos, sem o uso de fórmulas. Habilidade priorizada",
+                desenvolvimento: "Iniciar a aula com a observação de figuras e objetos do cotidiano para identificar ângulos; em seguida, utilizar dobraduras, esquadros ou softwares de geometria para explorar e classificar ângulos presentes em figuras poligonais; por fim, socializar as descobertas e retomar os conceitos trabalhados, relacionando-os ao dia a dia dos estudantes.\nMetodologia Ativa: Utilização da plataforma de notebooks disponibilizado pela U.E, para fins de uso com a plataforma Matific.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              }
+            ]
+          },
+          {
+            periodo: "05/10 a 09/10",
+            aulasPrevistas: "05",
+            observacoes: "",
+            aulas: [
+              {
+                dataHorario: "06/10\n14:20 às 16:00",
+                materialDigital: "Aula 02 - Triângulos e suas particularidades.\nAula 03 - Ângulos complementares e suplementares.",
+                aprendizagemEssencial: "AE12 - Calcular medidas de ângulos internos e externos de polígonos, sem o uso de fórmulas. Habilidade priorizada",
+                desenvolvimento: "Iniciar a aula com a observação de diferentes triângulos, realizar atividades de classificação quanto aos lados e aos ângulos, explorando ângulos complementares, suplementares e a soma dos ângulos internos por meio de cálculos e situações-problema, e finalizar com a socialização das conclusões e sistematização das propriedades estudadas.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              },
+              {
+                dataHorario: "07/10\n07:50 às 08:40",
+                materialDigital: "Aula 04 - Resolução de problemas – Ângulos complementares e suplementares.",
+                aprendizagemEssencial: "AE12 - Calcular medidas de ângulos internos e externos de polígonos, sem o uso de fórmulas. Habilidade priorizada",
+                desenvolvimento: "Iniciar a aula retomando os conceitos de ângulos por meio da observação de figuras geométricas, explorar situações-problema envolvendo ângulos complementares, suplementares e os ângulos internos dos triângulos, realizando cálculos e resoluções em grupo, e finalizar com a socialização das estratégias utilizadas e a sistematização de que a soma dos ângulos internos de um triângulo é igual a 180°.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              },
+              {
+                dataHorario: "09/10\n14:20 às 16:00",
+                materialDigital: "Aula 05 - Revisão: Classificação e propriedades dos triângulos.\nAula 06 - Triângulos e ângulos.",
+                aprendizagemEssencial: "AE12 - Calcular medidas de ângulos internos e externos de polígonos, sem o uso de fórmulas. Habilidade priorizada",
+                desenvolvimento: "Iniciar a aula com a identificação de ângulos internos e externos em diferentes triângulos, explorar as relações entre ângulos complementares, suplementares e as medidas dos ângulos do triângulo por meio de situações-problema e equações do 1º grau, e finalizar com a socialização das resoluções e a sistematização dos conceitos trabalhados.\nMetodologia Ativa: Utilização da plataforma de notebooks disponibilizado pela U.E, para fins de uso com a plataforma Matific.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              }
+            ]
+          },
+          {
+            periodo: "12/10 a 16/10",
+            aulasPrevistas: "05",
+            observacoes: "Feriado Nacional – 12/10\nDia dos Professores – 15/10\nConselho Bimestral – 16/10",
+            aulas: [
+              {
+                dataHorario: "13/10\n14:20 às 16:00",
+                materialDigital: "Aula 07 – Quadriláteros e ângulos\nAula 08 – Resolução de problemas - Triângulos, quadriláteros e ângulos",
+                aprendizagemEssencial: "AE12 - Calcular medidas de ângulos internos e externos de polígonos, sem o uso de fórmulas. Habilidade priorizada",
+                desenvolvimento: "Iniciar a aula com a identificação de ângulos internos e externos em triângulos e quadriláteros, realizar atividades para explorar suas relações e resolver equações do 1º grau envolvendo medidas desconhecidas, e finalizar com a resolução e socialização de problemas para sistematizar os conceitos estudados.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              },
+              {
+                dataHorario: "14/10\n07:50 às 08:40",
+                materialDigital: "Aula 09 – Aula de verificação - Triângulos, quadriláteros e Ângulos.",
+                aprendizagemEssencial: "AE12 - Calcular medidas de ângulos internos e externos de polígonos, sem o uso de fórmulas. Habilidade priorizada",
+                desenvolvimento: "Iniciar a aula com a identificação de ângulos internos e externos em figuras geométricas, explorar relações angulares, equações do 1º grau e situações envolvendo razão e proporcionalidade por meio de tabelas e problemas do cotidiano, e finalizar com a socialização das resoluções e sistematização dos conceitos estudados.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              },
+              {
+                dataHorario: "16/10",
+                materialDigital: "",
+                aprendizagemEssencial: "",
+                desenvolvimento: "",
+                acompanhamento: [],
+                acompanhamentoOutros: "",
+                acessibilidade: [],
+                acessibilidadeOutros: "",
+                isEventoEspecial: true,
+                eventoTexto: "Conselho Bimestral"
+              }
+            ]
+          },
+          {
+            periodo: "19/10 a 23/10",
+            aulasPrevistas: "05",
+            observacoes: "",
+            aulas: [
+              {
+                dataHorario: "20/10\n14:20 às 16:00",
+                materialDigital: "Aula 10 – Revisão: Relações angulares em quadriláteros.\nAula 11 - Razões em situações do cotidiano.",
+                aprendizagemEssencial: "AE12 - Calcular medidas de ângulos internos e externos de polígonos, sem o uso de fórmulas. Habilidade priorizada",
+                desenvolvimento: "Iniciar a aula com a identificação de ângulos internos e externos em figuras geométricas, explorar relações angulares, equações do 1º grau e situações envolvendo razão e proporcionalidade por meio de tabelas e problemas do cotidiano, e finalizar com a socialização das resoluções e sistematização dos conceitos estudados.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              },
+              {
+                dataHorario: "21/10\n07:50 às 08:40",
+                materialDigital: "Aula 12 – Entendendo a proporção.",
+                aprendizagemEssencial: "AE13 - Resolver problemas que envolvam variação de proporcionalidade direta e inversa entre duas grandezas, por meio de estratégias diversas.",
+                desenvolvimento: "Iniciar a aula com exemplos de comparação entre grandezas do cotidiano, explorar o conceito e a propriedade fundamental das proporções por meio de atividades e problemas utilizando equações do 1º grau, e finalizar com a socialização das resoluções e a sistematização dos conceitos estudados.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              },
+              {
+                dataHorario: "23/10\n14:20 às 16:00",
+                materialDigital: "Aula 13 – Grandezas diretamente proporcionais.",
+                aprendizagemEssencial: "AE13 - Resolver problemas que envolvam variação de proporcionalidade direta e inversa entre duas grandezas, por meio de estratégias diversas.",
+                desenvolvimento: "Iniciar a aula com situações do cotidiano que envolvam grandezas diretamente proporcionais, explorar a constante de proporcionalidade e estratégias de cálculo mental na resolução de problemas, e finalizar com a socialização das resoluções e a sistematização dos conceitos trabalhados.\nMetodologia Ativa: Utilização da plataforma de notebooks disponibilizado pela U.E, para fins de uso com a plataforma Matific.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              }
+            ]
+          },
+          {
+            periodo: "26/10 a 30/10",
+            aulasPrevistas: "02",
+            observacoes: "Feriado Nacional - Funcionário Público – 28/10",
+            aulas: [
+              {
+                dataHorario: "27/10\n14:20 às 16:00",
+                materialDigital: "Aula 14 – Resolução de problemas - Proporção e grandezas diretamente proporcionais.\nAula 16 – Grandezas inversamente Proporcionais.",
+                aprendizagemEssencial: "AE13 - Resolver problemas que envolvam variação de proporcionalidade direta e inversa entre duas grandezas, por meio de estratégias diversas.",
+                desenvolvimento: "Iniciar a aula com situações do cotidiano envolvendo proporcionalidade, explorar problemas com grandezas diretamente e inversamente proporcionais por meio de cálculos e comparação de valores, e finalizar com a socialização das estratégias utilizadas e a sistematização dos conceitos estudados.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              },
+              {
+                dataHorario: "28/10",
+                materialDigital: "",
+                aprendizagemEssencial: "",
+                desenvolvimento: "",
+                acompanhamento: [],
+                acompanhamentoOutros: "",
+                acessibilidade: [],
+                acessibilidadeOutros: "",
+                isEventoEspecial: true,
+                eventoTexto: "Feriado Nacional"
+              },
+              {
+                dataHorario: "30/10\n14:20 às 16:00",
+                materialDigital: "Aula 15 – Revisão: Grandezas diretamente proporcionais.\nAula 17 – Regra de três simples.",
+                aprendizagemEssencial: "AE13 - Resolver problemas que envolvam variação de proporcionalidade direta e inversa entre duas grandezas, por meio de estratégias diversas.",
+                desenvolvimento: "Iniciar a aula com situações do cotidiano envolvendo grandezas diretamente e inversamente proporcionais, explorar a resolução de problemas por meio da regra de três simples e de equações do 1º grau, e finalizar com a socialização das estratégias utilizadas e a sistematização dos conceitos estudados.\nMetodologia Ativa: Utilização da plataforma de notebooks disponibilizado pela U.E, para fins de uso com a plataforma Matific.",
+                acompanhamento: [0, 1, 2, 3],
+                acompanhamentoOutros: "",
+                acessibilidade: [0, 1],
+                acessibilidadeOutros: "",
+                isEventoEspecial: false,
+                eventoTexto: ""
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function salvarLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+        const badge = document.getElementById("statusSalvo");
+        badge.textContent = "● Rascunho salvo agora";
+        setTimeout(() => { badge.textContent = "● Rascunho salvo neste navegador"; }, 1800);
+      } catch (e) {}
+    }
+
+    function carregarLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          estado = JSON.parse(raw);
+          return;
+        }
+      } catch (e) {}
+      estado.semanas = [criarSemanaPadrao()];
+    }
+
+    function sincronizarCabecalhoInputs() {
+      document.getElementById("inpEscola").value = estado.escola || "JOSÉ THEODORO DE MORAES";
+      document.getElementById("inpProfessor").value = estado.professor || "";
+      document.getElementById("inpComponente").value = estado.componente || "";
+      document.getElementById("inpTurma").value = estado.turma || "";
+      document.getElementById("inpMes").value = estado.mes || "Outubro";
+      document.getElementById("inpBimestre").value = estado.bimestre || "4º Bimestre";
+    }
+
+    ["inpEscola", "inpProfessor", "inpComponente", "inpTurma", "inpMes", "inpBimestre"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const mapa = {
+          inpEscola: "escola",
+          inpProfessor: "professor",
+          inpComponente: "componente",
+          inpTurma: "turma",
+          inpMes: "mes",
+          inpBimestre: "bimestre"
+        };
+        estado[mapa[id]] = e.target.value;
+        salvarLocal();
+      });
+    });
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderSemanas() {
+      const container = document.getElementById("semanasContainer");
+      container.innerHTML = "";
+
+      estado.semanas.forEach((semana, sIdx) => {
+        const card = document.createElement("div");
+        card.className = "bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden";
+
+        // Cabeçalho da Semana
+        const headerHtml = `
+          <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-700 text-white text-xs font-extrabold">SEMANA ${sIdx + 1}</span>
+              <span class="text-sm font-bold text-slate-800">${escapeAttr(semana.periodo || "Defina o período")}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-action="add-aula" data-s="${sIdx}"
+                class="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer">
+                + Aula
+              </button>
+              <button type="button" data-action="add-evento" data-s="${sIdx}"
+                class="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer">
+                + Feriado / Conselho
+              </button>
+              <button type="button" data-action="del-semana" data-s="${sIdx}"
+                class="px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition cursor-pointer" title="Remover esta semana">
+                Remover Semana
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4 bg-slate-50/40 border-b border-slate-100">
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Período da Semana</label>
+              <input type="text" data-sem-field="periodo" data-s="${sIdx}" value="${escapeAttr(semana.periodo)}" placeholder="Ex.: 05/10 a 09/10"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Aulas Previstas</label>
+              <input type="text" data-sem-field="aulasPrevistas" data-s="${sIdx}" value="${escapeAttr(semana.aulasPrevistas)}" placeholder="Ex.: 05"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div class="md:col-span-7">
+              <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Observações (Feriados, Conselho, etc.)</label>
+              <textarea rows="2" data-sem-field="observacoes" data-s="${sIdx}" placeholder="Ex.: Feriado Nacional – 12/10"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(semana.observacoes)}</textarea>
+            </div>
+          </div>
+        `;
+
+        // Lista de Aulas da Semana
+        let aulasHtml = `<div class="p-5 space-y-4">`;
+        semana.aulas.forEach((aula, aIdx) => {
+          if (aula.isEventoEspecial) {
+            aulasHtml += `
+              <div class="border border-amber-200 bg-amber-50/50 rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                <div class="sm:w-44">
+                  <label class="block text-[11px] font-bold text-amber-800 uppercase mb-1">Data</label>
+                  <input type="text" data-aula-field="dataHorario" data-s="${sIdx}" data-a="${aIdx}" value="${escapeAttr(aula.dataHorario)}" placeholder="Ex.: 16/10"
+                    class="w-full px-3 py-2 text-sm font-semibold bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+                <div class="flex-1">
+                  <label class="block text-[11px] font-bold text-amber-800 uppercase mb-1">Evento (Preenche todas as colunas da linha no Word)</label>
+                  <input type="text" data-aula-field="eventoTexto" data-s="${sIdx}" data-a="${aIdx}" value="${escapeAttr(aula.eventoTexto)}" placeholder="Ex.: Feriado Nacional ou Conselho Bimestral"
+                    class="w-full px-3 py-2 text-sm font-semibold bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+                <button type="button" data-action="del-aula" data-s="${sIdx}" data-a="${aIdx}"
+                  class="px-3 py-2 text-xs font-semibold text-rose-700 bg-white hover:bg-rose-50 border border-rose-200 rounded-lg transition cursor-pointer">
+                  Excluir
+                </button>
+              </div>
+            `;
+          } else {
+            const acompChecks = OPCOES_ACOMPANHAMENTO.map((label, idx) => `
+              <label class="checkbox-card flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" data-check-group="acompanhamento" data-s="${sIdx}" data-a="${aIdx}" data-idx="${idx}"
+                  ${aula.acompanhamento.includes(idx) ? "checked" : ""} class="mt-0.5 rounded text-blue-600 focus:ring-blue-500" />
+                <span>${label}</span>
+              </label>
+            `).join("");
+
+            const acessChecks = OPCOES_ACESSIBILIDADE.map((label, idx) => `
+              <label class="checkbox-card flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" data-check-group="acessibilidade" data-s="${sIdx}" data-a="${aIdx}" data-idx="${idx}"
+                  ${aula.acessibilidade.includes(idx) ? "checked" : ""} class="mt-0.5 rounded text-blue-600 focus:ring-blue-500" />
+                <span>${label}</span>
+              </label>
+            `).join("");
+
+            aulasHtml += `
+              <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Registro ${aIdx + 1}</span>
+                  <button type="button" data-action="del-aula" data-s="${sIdx}" data-a="${aIdx}"
+                    class="text-xs font-semibold text-rose-600 hover:text-rose-800 cursor-pointer">
+                    Remover aula
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                  <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Data e Horário</label>
+                    <textarea rows="3" data-aula-field="dataHorario" data-s="${sIdx}" data-a="${aIdx}" placeholder="02/10&#10;14:20 às 16:00"
+                      class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.dataHorario)}</textarea>
+                  </div>
+
+                  <div class="lg:col-span-5">
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Número e Título do Material Digital</label>
+                    <textarea rows="3" data-aula-field="materialDigital" data-s="${sIdx}" data-a="${aIdx}" placeholder="Aula 01 - Explorando o conceito de ângulo."
+                      class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.materialDigital)}</textarea>
+                  </div>
+
+                  <div class="lg:col-span-5">
+                    <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Aprendizagem Essencial*</label>
+                    <textarea rows="3" data-aula-field="aprendizagemEssencial" data-s="${sIdx}" data-a="${aIdx}" placeholder="AE12 - Calcular medidas de ângulos internos e externos..."
+                      class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.aprendizagemEssencial)}</textarea>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Desenvolvimento (Passo a passo, metodologias e estratégias)</label>
+                  <textarea rows="3" data-aula-field="desenvolvimento" data-s="${sIdx}" data-a="${aIdx}" placeholder="Iniciar a aula com..."
+                    class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.desenvolvimento)}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                  <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                    <p class="text-[11px] font-bold text-slate-700 uppercase mb-2">Acompanhamento da Aprendizagem</p>
+                    ${acompChecks}
+                    <div class="pt-1 flex items-center gap-2">
+                      <span class="text-xs text-slate-600 font-medium">Outros:</span>
+                      <input type="text" data-aula-field="acompanhamentoOutros" data-s="${sIdx}" data-a="${aIdx}" value="${escapeAttr(aula.acompanhamentoOutros)}"
+                        class="flex-1 px-2 py-1 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                    </div>
+                  </div>
+
+                  <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                    <p class="text-[11px] font-bold text-slate-700 uppercase mb-2">Acessibilidade</p>
+                    ${acessChecks}
+                    <div class="pt-1 flex items-center gap-2">
+                      <span class="text-xs text-slate-600 font-medium">Outros:</span>
+                      <input type="text" data-aula-field="acessibilidadeOutros" data-s="${sIdx}" data-a="${aIdx}" value="${escapeAttr(aula.acessibilidadeOutros)}"
+                        class="flex-1 px-2 py-1 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        });
+        aulasHtml += `</div>`;
+
+        card.innerHTML = headerHtml + aulasHtml;
+        container.appendChild(card);
+      });
+
+      // Eventos delegados de atualização
+      container.querySelectorAll("[data-sem-field]").forEach(el => {
+        el.addEventListener("input", () => {
+          const s = parseInt(el.dataset.s, 10);
+          estado.semanas[s][el.dataset.semField] = el.value;
+          salvarLocal();
+        });
+      });
+
+      container.querySelectorAll("[data-aula-field]").forEach(el => {
+        el.addEventListener("input", () => {
+          const s = parseInt(el.dataset.s, 10);
+          const a = parseInt(el.dataset.a, 10);
+          estado.semanas[s].aulas[a][el.dataset.aulaField] = el.value;
+          salvarLocal();
+        });
+      });
+
+      container.querySelectorAll("[data-check-group]").forEach(el => {
+        el.addEventListener("change", () => {
+          const s = parseInt(el.dataset.s, 10);
+          const a = parseInt(el.dataset.a, 10);
+          const idx = parseInt(el.dataset.idx, 10);
+          const group = el.dataset.checkGroup;
+          const arr = estado.semanas[s].aulas[a][group];
+          if (el.checked && !arr.includes(idx)) {
+            arr.push(idx);
+          } else if (!el.checked) {
+            estado.semanas[s].aulas[a][group] = arr.filter(i => i !== idx);
+          }
+          salvarLocal();
+        });
+      });
+
+      container.querySelectorAll("[data-action]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const s = parseInt(btn.dataset.s, 10);
+          const a = btn.dataset.a !== undefined ? parseInt(btn.dataset.a, 10) : -1;
+          const act = btn.dataset.action;
+
+          if (act === "add-aula") {
+            estado.semanas[s].aulas.push(criarAulaPadrao());
+          } else if (act === "add-evento") {
+            const ev = criarAulaPadrao();
+            ev.isEventoEspecial = true;
+            ev.eventoTexto = "Feriado Nacional";
+            estado.semanas[s].aulas.push(ev);
+          } else if (act === "del-aula") {
+            estado.semanas[s].aulas.splice(a, 1);
+          } else if (act === "del-semana") {
+            if (estado.semanas.length <= 1) {
+              alert("Mantenha pelo menos uma semana no plano.");
+              return;
+            }
+            if (confirm("Remover esta semana e todas as suas aulas?")) {
+              estado.semanas.splice(s, 1);
+            }
+          }
+          salvarLocal();
+          renderSemanas();
+        });
+      });
+    }
+
+    // Botões do Topo
+    document.getElementById("btnAdicionarSemana").addEventListener("click", () => {
+      estado.semanas.push(criarSemanaPadrao());
+      salvarLocal();
+      renderSemanas();
+    });
+
+    document.getElementById("btnCarregarExemplo").addEventListener("click", () => {
+      if (confirm("Carregar os dados do exemplo (7º B - Matemática - Outubro)? Isso substituirá o rascunho atual.")) {
+        estado = obterExemplo7BOutubro();
+        sincronizarCabecalhoInputs();
+        salvarLocal();
+        renderSemanas();
+      }
+    });
+
+    document.getElementById("btnNovoPlano").addEventListener("click", () => {
+      if (confirm("Deseja limpar o formulário e iniciar um novo plano em branco?")) {
+        estado = {
+          escola: "JOSÉ THEODORO DE MORAES",
+          professor: "",
+          componente: "",
+          turma: "",
+          mes: "Outubro",
+          bimestre: "4º Bimestre",
+          semanas: [criarSemanaPadrao()]
+        };
+        sincronizarCabecalhoInputs();
+        salvarLocal();
+        renderSemanas();
+      }
+    });
+
+    // ==================== EXPORTAÇÃO PARA WORD (.DOCX) FIEL AO MODELO ====================
+    function makeParagraphs(text, options = {}) {
+      const lines = String(text || "").split("\n");
+      const { Document, Paragraph, TextRun, AlignmentType } = window.docx;
+      return lines.map(line => new Paragraph({
+        alignment: options.alignment || AlignmentType.LEFT,
+        spacing: { before: 20, after: 20 },
+        children: [
+          new TextRun({
+            text: line,
+            bold: Boolean(options.bold),
+            size: options.size || 16, // 8pt
+            font: "Arial",
+            color: options.color || "1E293B"
+          })
+        ]
+      }));
+    }
+
+    function buildCheckListParagraphs(opcoes, marcados, outrosTexto) {
+      const { Paragraph, TextRun } = window.docx;
+      const paras = opcoes.map((label, idx) => {
+        const box = marcados.includes(idx) ? "☒ " : "☐ ";
+        return new Paragraph({
+          spacing: { before: 10, after: 10 },
+          children: [
+            new TextRun({ text: box + label, size: 14, font: "Arial", color: "1E293B" })
+          ]
+        });
+      });
+      const outrosBox = (outrosTexto && outrosTexto.trim()) ? "☒ " : "☐ ";
+      paras.push(new Paragraph({
+        spacing: { before: 10, after: 10 },
+        children: [
+          new TextRun({ text: `${outrosBox}Outros: ${outrosTexto || ""}`, size: 14, font: "Arial", color: "1E293B" })
+        ]
+      }));
+      return paras;
+    }
+
+    document.getElementById("btnExportarDocx").addEventListener("click", async () => {
+      if (!window.docx) {
+        alert("Biblioteca de exportação Word ainda está carregando. Tente novamente em instantes.");
+        return;
+      }
+
+      const {
+        Document, Packer, Paragraph, Table, TableRow, TableCell,
+        WidthType, AlignmentType, BorderStyle, ShadingType, PageOrientation, VerticalAlign
+      } = window.docx;
+
+      const thinBorder = {
+        top: { style: BorderStyle.SINGLE, size: 4, color: "475569" },
+        bottom: { style: BorderStyle.SINGLE, size: 4, color: "475569" },
+        left: { style: BorderStyle.SINGLE, size: 4, color: "475569" },
+        right: { style: BorderStyle.SINGLE, size: 4, color: "475569" }
+      };
+
+      const cellMargins = { top: 80, bottom: 80, left: 100, right: 100 };
+
+      const children = [];
+
+      estado.semanas.forEach((semana, sIdx) => {
+        // Tabela de cabeçalho + semana (9 colunas para alinhar exatamente como no modelo)
+        const rows = [];
+
+        // Linha 1: PLANO DE AULA
+        rows.push(new TableRow({
+          children: [
+            new TableCell({
+              columnSpan: 6,
+              shading: { fill: "1E3A8A", type: ShadingType.CLEAR },
+              borders: thinBorder,
+              margins: { top: 100, bottom: 100, left: 120, right: 120 },
+              children: makeParagraphs("PLANO DE AULA", { bold: true, size: 22, color: "FFFFFF", alignment: AlignmentType.CENTER })
+            })
+          ]
+        }));
+
+        // Linha 2: Rótulos de Identificação
+        rows.push(new TableRow({
+          children: ["ESCOLA", "PROFESSOR", "COMPONENTE CURRICULAR", "TURMA", "MÊS", "BIMESTRE"].map(lbl =>
+            new TableCell({
+              shading: { fill: "E2E8F0", type: ShadingType.CLEAR },
+              borders: thinBorder,
+              margins: { top: 60, bottom: 60, left: 80, right: 80 },
+              verticalAlign: VerticalAlign.CENTER,
+              children: makeParagraphs(lbl, { bold: true, size: 15, color: "0F172A", alignment: AlignmentType.CENTER })
+            })
+          )
+        }));
+
+        // Linha 3: Valores de Identificação
+        rows.push(new TableRow({
+          children: [
+            estado.escola,
+            estado.professor,
+            estado.componente,
+            estado.turma,
+            estado.mes,
+            estado.bimestre
+          ].map(val =>
+            new TableCell({
+              borders: thinBorder,
+              margins: cellMargins,
+              verticalAlign: VerticalAlign.CENTER,
+              children: makeParagraphs(val || " ", { size: 16, alignment: AlignmentType.CENTER })
+            })
+          )
+        }));
+
+        // Linha 4: SEMANA | período | AULAS PREVISTAS | qtd | OBSERVAÇÕES | texto
+        rows.push(new TableRow({
+          children: [
+            new TableCell({
+              shading: { fill: "E2E8F0", type: ShadingType.CLEAR },
+              borders: thinBorder,
+              margins: cellMargins,
+              verticalAlign: VerticalAlign.CENTER,
+              children: makeParagraphs("SEMANA", { bold: true, size: 15, alignment: AlignmentType.CENTER })
+            }),
+            new TableCell({
+              borders: thinBorder,
+              margins: cellMargins,
+              verticalAlign: VerticalAlign.CENTER,
+              children: makeParagraphs(semana.periodo || " ", { size: 16, alignment: AlignmentType.CENTER })
+            }),
+            new TableCell({
+              shading: { fill: "E2E8F0", type: ShadingType.CLEAR },
+              borders: thinBorder,
+              margins: cellMargins,
+              verticalAlign: VerticalAlign.CENTER,
+              children: makeParagraphs("AULAS PREVISTAS NA SEMANA", { bold: true, size: 14, alignment: AlignmentType.CENTER })
+            }),
+            new TableCell({
+              borders: thinBorder,
+              margins: cellMargins,
+              verticalAlign: VerticalAlign.CENTER,
+              children: makeParagraphs(semana.aulasPrevistas || " ", { size: 16, alignment: AlignmentType.CENTER })
+            }),
+            new TableCell({
+              shading: { fill: "E2E8F0", type: ShadingType.CLEAR },
+              borders: thinBorder,
+              margins: cellMargins,
+              verticalAlign: VerticalAlign.CENTER,
+              children: makeParagraphs("OBSERVAÇÕES", { bold: true, size: 15, alignment: AlignmentType.CENTER })
+            }),
+            new TableCell({
+              borders: thinBorder,
+              margins: cellMargins,
+              verticalAlign: VerticalAlign.CENTER,
+              children: makeParagraphs(semana.observacoes || " ", { size: 15, alignment: AlignmentType.LEFT })
+            })
+          ]
+        }));
+
+        // Linha 5: Cabeçalho das Aulas
+        rows.push(new TableRow({
+          tableHeader: true,
+          children: [
+            { txt: "AULA SEMANAL\n(Data e Horário)", pct: 10 },
+            { txt: "NÚMERO E TÍTULO DO MATERIAL DIGITAL", pct: 18 },
+            { txt: "APRENDIZAGEM ESSENCIAL*", pct: 16 },
+            { txt: "DESENVOLVIMENTO\n(Descrever o passo a passo de cada aula e as metodologias e/ou estratégias utilizadas)", pct: 24 },
+            { txt: "ACOMPANHAMENTO DA APRENDIZAGEM", pct: 16 },
+            { txt: "ACESSIBILIDADE", pct: 16 }
+          ].map(col =>
+            new TableCell({
+              width: { size: col.pct, type: WidthType.PERCENTAGE },
+              shading: { fill: "DBEAFE", type: ShadingType.CLEAR },
+              borders: thinBorder,
+              margins: { top: 70, bottom: 70, left: 70, right: 70 },
+              verticalAlign: VerticalAlign.CENTER,
+              children: makeParagraphs(col.txt, { bold: true, size: 14, color: "0F172A", alignment: AlignmentType.CENTER })
+            })
+          )
+        }));
+
+        // Linhas das Aulas
+        semana.aulas.forEach(aula => {
+          if (aula.isEventoEspecial) {
+            rows.push(new TableRow({
+              children: [
+                new TableCell({
+                  borders: thinBorder,
+                  margins: cellMargins,
+                  verticalAlign: VerticalAlign.CENTER,
+                  children: makeParagraphs(aula.dataHorario || " ", { bold: true, size: 15, alignment: AlignmentType.CENTER })
+                }),
+                ...[1, 2, 3, 4, 5].map(() =>
+                  new TableCell({
+                    shading: { fill: "FEF3C7", type: ShadingType.CLEAR },
+                    borders: thinBorder,
+                    margins: cellMargins,
+                    verticalAlign: VerticalAlign.CENTER,
+                    children: makeParagraphs(aula.eventoTexto || " ", { bold: true, size: 15, alignment: AlignmentType.CENTER })
+                  })
+                )
+              ]
+            }));
+          } else {
+            rows.push(new TableRow({
+              children: [
+                new TableCell({
+                  borders: thinBorder,
+                  margins: cellMargins,
+                  verticalAlign: VerticalAlign.CENTER,
+                  children: makeParagraphs(aula.dataHorario || " ", { size: 15, alignment: AlignmentType.CENTER })
+                }),
+                new TableCell({
+                  borders: thinBorder,
+                  margins: cellMargins,
+                  verticalAlign: VerticalAlign.TOP,
+                  children: makeParagraphs(aula.materialDigital || " ", { size: 15 })
+                }),
+                new TableCell({
+                  borders: thinBorder,
+                  margins: cellMargins,
+                  verticalAlign: VerticalAlign.TOP,
+                  children: makeParagraphs(aula.aprendizagemEssencial || " ", { size: 15 })
+                }),
+                new TableCell({
+                  borders: thinBorder,
+                  margins: cellMargins,
+                  verticalAlign: VerticalAlign.TOP,
+                  children: makeParagraphs(aula.desenvolvimento || " ", { size: 15 })
+                }),
+                new TableCell({
+                  borders: thinBorder,
+                  margins: { top: 60, bottom: 60, left: 70, right: 70 },
+                  verticalAlign: VerticalAlign.TOP,
+                  children: buildCheckListParagraphs(OPCOES_ACOMPANHAMENTO, aula.acompanhamento, aula.acompanhamentoOutros)
+                }),
+                new TableCell({
+                  borders: thinBorder,
+                  margins: { top: 60, bottom: 60, left: 70, right: 70 },
+                  verticalAlign: VerticalAlign.TOP,
+                  children: buildCheckListParagraphs(OPCOES_ACESSIBILIDADE, aula.acessibilidade, aula.acessibilidadeOutros)
+                })
+              ]
+            }));
+          }
+        });
+
+        children.push(new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows
+        }));
+
+        if (sIdx < estado.semanas.length - 1) {
+          children.push(new Paragraph({ pageBreakBefore: true }));
+        }
+      });
+
+      const doc = new Document({
+        sections: [
+          {
+            properties: {
+              page: {
+                size: { orientation: PageOrientation.LANDSCAPE },
+                margin: { top: 500, bottom: 500, left: 500, right: 500 }
+              }
+            },
+            children
+          }
+        ]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const turmaLimpa = (estado.turma || "Turma").replace(/[^\w\sÀ-ú-]/g, "").trim();
+      const compLimpo = (estado.componente || "Componente").replace(/[^\w\sÀ-ú-]/g, "").trim();
+      const mesLimpo = (estado.mes || "Mes").replace(/[^\w\sÀ-ú-]/g, "").trim();
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Plano de Aula - ${turmaLimpa} - ${compLimpo} - ${mesLimpo}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // Inicialização
+    carregarLocal();
+    sincronizarCabecalhoInputs();
+    renderSemanas();
+  </script>
+</body>
+</html>
