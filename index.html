@@ -1419,6 +1419,32 @@
       return res;
     }
 
+    function extrairNumerosAulas(texto) {
+      const nums = [];
+      const matches = String(texto || "").match(/\d+/g) || [];
+      matches.forEach(m => {
+        const n = parseInt(m, 10);
+        if (!isNaN(n) && n > 0 && !nums.includes(n)) nums.push(n);
+      });
+      return nums;
+    }
+
+    function buscarAulasPorNumeros(texto, disciplinaFiltro, serieFiltro, bimestreFiltro) {
+      const nums = extrairNumerosAulas(texto);
+      if (nums.length === 0) return [];
+      const base = obterAulasDoBanco(disciplinaFiltro, serieFiltro, bimestreFiltro);
+      const encontrados = [];
+      nums.forEach(n => {
+        const pad = String(n).padStart(2, "0");
+        const match = base.find(ab => {
+          const aulaNum = extrairNumerosAulas(ab.aula)[0];
+          return aulaNum === n || (ab.aula || "").toLowerCase().includes("aula " + pad);
+        });
+        if (match) encontrados.push(match);
+      });
+      return encontrados;
+    }
+
     function escapeAttr(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1442,10 +1468,15 @@
               <span class="text-sm font-bold text-slate-800">${escapeAttr(semana.periodo || "Defina o período")}</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" data-action="add-aula" data-s="${sIdx}"
-                class="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer">
+              ${(() => {
+                const lim = parseInt(semana.aulasPrevistas || "0", 10);
+                const atingiu = lim > 0 && semana.aulas.length >= lim;
+                return `<span class="text-[11px] font-bold px-2 py-1 rounded-lg ${atingiu ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-200/70 text-slate-700'}">${semana.aulas.length}${lim > 0 ? ' / ' + lim : ''} registro(s)</span>
+              <button type="button" data-action="add-aula" data-s="${sIdx}" ${atingiu ? 'disabled title="Limite de aulas previstas atingido"' : ''}
+                class="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition ${atingiu ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
                 + Aula
-              </button>
+              </button>`;
+              })()}
               <button type="button" data-action="add-evento" data-s="${sIdx}"
                 class="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition cursor-pointer">
                 + Feriado / Conselho
@@ -1549,7 +1580,9 @@
                   const datasSemana = semInfo ? semInfo.datasDM : semsMes.flatMap(x => x.datasDM);
                   const aulasBanco = obterAulasDoBanco(estado.componente || materiaAtiva, abaAtiva, estado.bimestre);
                   const optDatas = '<option value="">Data...</option>' + datasSemana.map(d => `<option value="${escapeAttr(d)}" ${aula.dataSelecionada === d ? "selected" : ""}>${escapeAttr(d)}</option>`).join("");
-                  const optHorarios = '<option value="">Horário...</option>' + HORARIOS_ESCOLA.map(h => `<option value="${escapeAttr(h)}" ${aula.horarioSelecionado === h ? "selected" : ""}>${escapeAttr(h)}</option>`).join("");
+                  const horariosArr = Array.isArray(aula.horariosSelecionados) ? aula.horariosSelecionados : (aula.horarioSelecionado ? [aula.horarioSelecionado] : []);
+                  const optHorarios = '<option value="">+ Adicionar horário (aula dupla)...</option>' + HORARIOS_ESCOLA.map(h => `<option value="${escapeAttr(h)}">${escapeAttr(h)}</option>`).join("");
+                  const chipsHorarios = horariosArr.map((h, hIdx) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${escapeAttr(h)} <button type="button" data-del-horario="1" data-s="${sIdx}" data-a="${aIdx}" data-h="${hIdx}" class="text-blue-700 hover:text-rose-700 font-extrabold cursor-pointer">×</button></span>`).join(" ");
                   const optMD = '<option value="">+ Adicionar aula do Material Digital...</option>' + aulasBanco.map((ab, idx) => `<option value="${idx}">${escapeAttr(ab.aula + " - " + ab.titulo)} (${escapeAttr(ab.serie || "")} / ${escapeAttr(ab.bimestre || "")})</option>`).join("");
                   return `
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
@@ -1563,17 +1596,27 @@
                       class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
                       ${optHorarios}
                     </select>
+                    ${chipsHorarios ? `<div class="flex flex-wrap gap-1">${chipsHorarios}</div>` : ""}
                     <textarea rows="2" data-aula-field="dataHorario" data-s="${sIdx}" data-a="${aIdx}" placeholder="Data / Horário"
                       class="w-full px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none">${escapeAttr(aula.dataHorario)}</textarea>
                   </div>
 
                   <div class="lg:col-span-5 space-y-1.5">
                     <label class="block text-[11px] font-bold text-slate-600 uppercase">Número e Título do Material Digital</label>
+                    <div class="flex gap-1.5">
+                      <input type="text" data-busca-num-input="1" data-s="${sIdx}" data-a="${aIdx}"
+                        placeholder="Digite os nºs (ex.: 1, 2 ou 01)"
+                        class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                      <button type="button" data-busca-num-btn="1" data-s="${sIdx}" data-a="${aIdx}"
+                        class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition cursor-pointer whitespace-nowrap">
+                        🔍 Buscar
+                      </button>
+                    </div>
                     <select data-add-md="1" data-s="${sIdx}" data-a="${aIdx}"
                       class="w-full px-2.5 py-1.5 text-xs bg-blue-50 border border-blue-200 rounded-lg text-blue-900 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
                       ${optMD}
                     </select>
-                    <textarea rows="3" data-aula-field="materialDigital" data-s="${sIdx}" data-a="${aIdx}" placeholder="Selecione acima para adicionar (pode adicionar mais de uma aula por campo)"
+                    <textarea rows="3" data-aula-field="materialDigital" data-s="${sIdx}" data-a="${aIdx}" placeholder="Ex.: Aula 01 - Aquecimento: Sistema de numeração decimal"
                       class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.materialDigital)}</textarea>
                   </div>
 
@@ -1636,11 +1679,21 @@
             renderSemanas();
             return;
           }
+          if (el.dataset.semField === "aulasPrevistas") {
+            salvarLocal();
+            renderSemanas();
+            return;
+          }
           salvarLocal();
         };
         el.addEventListener("input", handler);
         el.addEventListener("change", handler);
       });
+
+      function atualizarTextoDataHorario(aula) {
+        const hs = Array.isArray(aula.horariosSelecionados) ? aula.horariosSelecionados : (aula.horarioSelecionado ? [aula.horarioSelecionado] : []);
+        aula.dataHorario = [aula.dataSelecionada || "", ...hs].filter(Boolean).join("\n");
+      }
 
       container.querySelectorAll("[data-select-data]").forEach(el => {
         el.addEventListener("change", () => {
@@ -1648,7 +1701,7 @@
           const a = parseInt(el.dataset.a, 10);
           const aula = estado.semanas[s].aulas[a];
           aula.dataSelecionada = el.value;
-          aula.dataHorario = [aula.dataSelecionada || "", aula.horarioSelecionado || ""].filter(Boolean).join("\n");
+          atualizarTextoDataHorario(aula);
           salvarLocal();
           renderSemanas();
         });
@@ -1656,13 +1709,78 @@
 
       container.querySelectorAll("[data-select-horario]").forEach(el => {
         el.addEventListener("change", () => {
+          if (!el.value) return;
           const s = parseInt(el.dataset.s, 10);
           const a = parseInt(el.dataset.a, 10);
           const aula = estado.semanas[s].aulas[a];
+          if (!Array.isArray(aula.horariosSelecionados)) {
+            aula.horariosSelecionados = aula.horarioSelecionado ? [aula.horarioSelecionado] : [];
+          }
+          if (!aula.horariosSelecionados.includes(el.value)) {
+            aula.horariosSelecionados.push(el.value);
+          }
           aula.horarioSelecionado = el.value;
-          aula.dataHorario = [aula.dataSelecionada || "", aula.horarioSelecionado || ""].filter(Boolean).join("\n");
+          atualizarTextoDataHorario(aula);
           salvarLocal();
           renderSemanas();
+        });
+      });
+
+      container.querySelectorAll("[data-del-horario]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const s = parseInt(btn.dataset.s, 10);
+          const a = parseInt(btn.dataset.a, 10);
+          const h = parseInt(btn.dataset.h, 10);
+          const aula = estado.semanas[s].aulas[a];
+          if (!Array.isArray(aula.horariosSelecionados)) {
+            aula.horariosSelecionados = aula.horarioSelecionado ? [aula.horarioSelecionado] : [];
+          }
+          aula.horariosSelecionados.splice(h, 1);
+          aula.horarioSelecionado = aula.horariosSelecionados[aula.horariosSelecionados.length - 1] || "";
+          atualizarTextoDataHorario(aula);
+          salvarLocal();
+          renderSemanas();
+        });
+      });
+
+      function aplicarBuscaPorNumero(s, a, texto) {
+        const aula = estado.semanas[s].aulas[a];
+        const encontrados = buscarAulasPorNumeros(texto, estado.componente || materiaAtiva, abaAtiva, estado.bimestre);
+        if (encontrados.length === 0) {
+          alert("Nenhuma aula encontrada no Escopo-Sequência para os números informados: " + texto);
+          return;
+        }
+        encontrados.forEach(escolhida => {
+          const linhaMD = `${escolhida.aula} - ${escolhida.titulo}`;
+          if (!(aula.materialDigital || "").includes(linhaMD)) {
+            aula.materialDigital = aula.materialDigital ? (aula.materialDigital + "\n" + linhaMD) : linhaMD;
+          }
+          const novaAE = (escolhida.ae ? escolhida.ae : "") + (escolhida.habilidades ? (escolhida.ae ? " (" + escolhida.habilidades + ")" : escolhida.habilidades) : "");
+          if (novaAE && !(aula.aprendizagemEssencial || "").includes(novaAE)) {
+            aula.aprendizagemEssencial = aula.aprendizagemEssencial ? (aula.aprendizagemEssencial + "\n" + novaAE) : novaAE;
+          }
+        });
+        salvarLocal();
+        renderSemanas();
+      }
+
+      container.querySelectorAll("[data-busca-num-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const s = parseInt(btn.dataset.s, 10);
+          const a = parseInt(btn.dataset.a, 10);
+          const inp = container.querySelector(`[data-busca-num-input][data-s="${s}"][data-a="${a}"]`);
+          if (inp && inp.value.trim()) aplicarBuscaPorNumero(s, a, inp.value.trim());
+        });
+      });
+
+      container.querySelectorAll("[data-busca-num-input]").forEach(inp => {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const s = parseInt(inp.dataset.s, 10);
+            const a = parseInt(inp.dataset.a, 10);
+            if (inp.value.trim()) aplicarBuscaPorNumero(s, a, inp.value.trim());
+          }
         });
       });
 
@@ -1718,13 +1836,20 @@
           const a = btn.dataset.a !== undefined ? parseInt(btn.dataset.a, 10) : -1;
           const act = btn.dataset.action;
 
-          if (act === "add-aula") {
-            estado.semanas[s].aulas.push(criarAulaPadrao());
-          } else if (act === "add-evento") {
-            const ev = criarAulaPadrao();
-            ev.isEventoEspecial = true;
-            ev.eventoTexto = "Feriado Nacional";
-            estado.semanas[s].aulas.push(ev);
+          if (act === "add-aula" || act === "add-evento") {
+            const lim = parseInt(estado.semanas[s].aulasPrevistas || "0", 10);
+            if (lim > 0 && estado.semanas[s].aulas.length >= lim) {
+              alert(`Limite atingido! Você selecionou ${lim} aula(s) prevista(s) para esta semana.`);
+              return;
+            }
+            if (act === "add-aula") {
+              estado.semanas[s].aulas.push(criarAulaPadrao());
+            } else {
+              const ev = criarAulaPadrao();
+              ev.isEventoEspecial = true;
+              ev.eventoTexto = "Feriado Nacional";
+              estado.semanas[s].aulas.push(ev);
+            }
           } else if (act === "del-aula") {
             estado.semanas[s].aulas.splice(a, 1);
           } else if (act === "del-semana") {
