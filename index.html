@@ -1537,6 +1537,19 @@
         .replace(/>/g, "&gt;");
     }
 
+    function gerarDesenvolvimentoHumanizado(materialDigitalTexto) {
+      const linhas = String(materialDigitalTexto || "")
+        .split("\n")
+        .map(l => l.trim())
+        .filter(Boolean);
+      if (linhas.length === 0) return "";
+      const temas = linhas.map(l => l.replace(/^\s*(?:Aula\s*)?0*\d+\s*[-–:.]\s*/i, "").trim());
+      const listaTemas = temas.length === 1
+        ? temas[0]
+        : temas.slice(0, -1).join(", ") + " e " + temas[temas.length - 1];
+      return `Começo: Retomar os conhecimentos prévios da turma com uma conversa rápida e exemplos do cotidiano relacionados a ${listaTemas}.\nMeio: Explicar o conteúdo de forma dialogada e orientar os estudantes na realização das atividades propostas no Material Digital, tirando dúvidas individualmente e em duplas.\nFinal: Corrigir coletivamente os exercícios, valorizar as estratégias dos alunos e fazer um fechamento breve reforçando os pontos principais.`;
+    }
+
     function renderSemanas() {
       const container = document.getElementById("semanasContainer");
       container.innerHTML = "";
@@ -1705,13 +1718,13 @@
                       class="w-full px-2.5 py-1.5 text-xs bg-blue-50 border border-blue-200 rounded-lg text-blue-900 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
                       ${optMD}
                     </select>
-                    <textarea rows="3" data-aula-field="materialDigital" data-s="${sIdx}" data-a="${aIdx}" placeholder="Ex.: Aula 01 - Aquecimento: Sistema de numeração decimal"
-                      class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.materialDigital)}</textarea>
+                    <textarea rows="6" data-aula-field="materialDigital" data-s="${sIdx}" data-a="${aIdx}" placeholder="Ex.: 01 - Aquecimento: Sistema de numeração decimal&#10;02 - Desenvolvimento: ..."
+                      class="w-full min-h-[125px] resize-y px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.materialDigital)}</textarea>
                   </div>
 
                   <div class="lg:col-span-4">
                     <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Aprendizagem Essencial* (automática)</label>
-                    <textarea rows="5" data-aula-field="aprendizagemEssencial" data-s="${sIdx}" data-a="${aIdx}" placeholder="Preenchida automaticamente ao selecionar a aula do Material Digital..."
+                    <textarea rows="8" data-aula-field="aprendizagemEssencial" data-s="${sIdx}" data-a="${aIdx}" placeholder="Preenchida automaticamente ao selecionar a aula do Material Digital..."
                       class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.aprendizagemEssencial)}</textarea>
                   </div>
                 </div>`;
@@ -1719,7 +1732,7 @@
 
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Desenvolvimento (Passo a passo, metodologias e estratégias)</label>
-                  <textarea rows="3" data-aula-field="desenvolvimento" data-s="${sIdx}" data-a="${aIdx}" placeholder="Iniciar a aula com..."
+                  <textarea rows="5" data-aula-field="desenvolvimento" data-s="${sIdx}" data-a="${aIdx}" placeholder="Começo, meio e final da aula (preenchido automaticamente ao selecionar as aulas)..."
                     class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">${escapeAttr(aula.desenvolvimento)}</textarea>
                 </div>
 
@@ -1849,6 +1862,7 @@
             aula.aprendizagemEssencial = aula.aprendizagemEssencial ? (aula.aprendizagemEssencial + "\n" + novaAE) : novaAE;
           }
         });
+        aula.desenvolvimento = gerarDesenvolvimentoHumanizado(aula.materialDigital);
         salvarLocal();
         renderSemanas();
       }
@@ -1888,6 +1902,7 @@
             if (novaAE && !(aula.aprendizagemEssencial || "").includes(novaAE)) {
               aula.aprendizagemEssencial = aula.aprendizagemEssencial ? (aula.aprendizagemEssencial + "\n" + novaAE) : novaAE;
             }
+            aula.desenvolvimento = gerarDesenvolvimentoHumanizado(aula.materialDigital);
           }
           salvarLocal();
           renderSemanas();
