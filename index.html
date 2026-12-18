@@ -91,10 +91,7 @@
               <span>🆕</span> Novo Plano
             </button>
 
-            <button id="btnAbrirMapaFoco" type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-violet-600 hover:bg-violet-700 text-white rounded-lg shadow-sm transition cursor-pointer">
-              <span>📑</span> Mapa Foco (PDF)
-            </button>
+
 
 
 
@@ -155,13 +152,33 @@
       </div>
     </main>
 
+    <!-- ==================== VIEW 2.5: ESCOLHER MATÉRIA DENTRO DA SALA ==================== -->
+    <main id="viewMaterias" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <button id="btnVoltarSalasDeMaterias" type="button"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-blue-900 mb-2 cursor-pointer">
+            ← Voltar para as salas do <span id="labelVoltarAnoMaterias">6º Ano</span>
+          </button>
+          <h2 class="text-2xl font-extrabold text-slate-900">
+            Matérias — <span id="tituloSalaMaterias" class="text-teal-700">6º A</span>
+          </h2>
+          <p class="text-sm text-slate-500 mt-1">Clique na matéria desejada para abrir e preencher o Plano de Aula Mensal.</p>
+        </div>
+      </div>
+
+      <div id="gridMaterias" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- Botões das matérias renderizados via JS -->
+      </div>
+    </main>
+
     <!-- ==================== VIEW 3: EDITOR DO PLANO DE AULA DA SALA ==================== -->
     <main id="viewEditor" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
 
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button id="btnVoltarSalas" type="button"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl shadow-sm transition cursor-pointer">
-          ← Voltar para as salas do <span id="labelVoltarAno">6º Ano</span>
+          ← Voltar para as matérias de <span id="labelVoltarAno">6º A</span>
         </button>
         <span id="statusSalvo" class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
           ● Rascunho salvo neste navegador
@@ -240,86 +257,6 @@
               <option>3º Bimestre</option>
               <option selected>4º Bimestre</option>
             </select>
-          </div>
-        </div>
-      </section>
-
-      <!-- 1.5. MAPA FOCO (PDF TRANSCRITO + FILTRO POR ANO / SALA / BIMESTRE + AUXÍLIO IA) -->
-      <section class="bg-white border border-violet-200 rounded-2xl shadow-sm p-5 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-violet-100">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <span>📑</span> Mapa Foco (PDF Transcrito) & Auxílio IA
-            </h2>
-            <p class="text-xs text-slate-500">Selecione a <strong>Série/Ano</strong>, a <strong>Sala</strong> e o <strong>Bimestre</strong> para vincular e filtrar o Mapa Foco, preenchendo <strong>Material Digital</strong>, <strong>Aprendizagem Essencial*</strong> e <strong>Desenvolvimento</strong>.</p>
-          </div>
-          <span id="statusMapaFoco" class="text-xs font-semibold text-violet-700 bg-violet-50 border border-violet-200 px-3 py-1 rounded-full">
-            Nenhum PDF vinculado
-          </span>
-        </div>
-
-        <!-- Filtro: 1) Botões de Série / Ano -->
-        <div class="space-y-2">
-          <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">1. Escolha a Série / Ano</p>
-          <div id="mapaFocoAnosBtns" class="flex flex-wrap gap-2">
-            <!-- Botões 6º Ano ao 3º Ano renderizados via JS -->
-          </div>
-        </div>
-
-        <!-- Filtro: 2) Salas da Série selecionada -->
-        <div class="space-y-2">
-          <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-            2. Escolha a Sala do <span id="mapaFocoAnoLabel" class="text-violet-700">6º Ano</span>
-          </p>
-          <div id="mapaFocoSalasBtns" class="flex flex-wrap gap-2">
-            <!-- Salas da série renderizadas via JS -->
-          </div>
-        </div>
-
-        <!-- Filtro: 3) Abas de Bimestre -->
-        <div class="space-y-2">
-          <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">3. Escolha o Bimestre</p>
-          <div id="mapaFocoBimestreTabs" class="inline-flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-            <!-- Abas 1º, 2º, 3º e 4º Bimestre renderizadas via JS -->
-          </div>
-        </div>
-
-        <!-- Área de Upload, Ações e Texto Transcrito do Mapa Foco selecionado -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-slate-100">
-          <div class="lg:col-span-5 space-y-3">
-            <div class="text-[11px] font-semibold text-violet-800 bg-violet-50 border border-violet-200 rounded-lg px-3 py-1.5">
-              Filtro ativo: <span id="mapaFocoFiltroAtivoLabel" class="font-bold">6º A • 1º Bimestre</span>
-            </div>
-
-            <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-violet-300 hover:border-violet-500 rounded-xl bg-violet-50/50 hover:bg-violet-50 transition cursor-pointer px-4 text-center">
-              <span class="text-2xl mb-1">📄</span>
-              <span class="text-xs font-bold text-violet-800">Clique para anexar o PDF do Mapa Foco</span>
-              <span class="text-[11px] text-slate-500 mt-0.5">Também aceita .txt ou colar o texto ao lado</span>
-              <input id="inputMapaFocoPdf" type="file" accept=".pdf,.txt" class="hidden" />
-            </label>
-
-            <div class="flex flex-wrap gap-2">
-              <button id="btnPreencherAutoMapa" type="button"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-lg shadow-sm transition cursor-pointer">
-                <span>⚡</span> Extrair p/ Plano
-              </button>
-              <button id="btnCopiarPromptIA" type="button"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-violet-800 bg-violet-100 hover:bg-violet-200 border border-violet-300 rounded-lg transition cursor-pointer">
-                <span>✨</span> Copiar p/ IA (Gemini)
-              </button>
-            </div>
-            <button id="btnConfigurarChaveIA" type="button"
-              class="w-full py-1.5 text-[11px] font-semibold text-slate-600 hover:text-violet-700 bg-slate-50 hover:bg-violet-50 border border-slate-200 rounded-lg transition cursor-pointer">
-              ⚙️ Preencher Automático via API Gemini (Opcional)
-            </button>
-          </div>
-
-          <div class="lg:col-span-7 flex flex-col">
-            <label for="txtMapaFocoTranscrito" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
-              Texto Transcrito do Mapa Foco (editável)
-            </label>
-            <textarea id="txtMapaFocoTranscrito" rows="7" placeholder="O texto do PDF do Mapa Foco aparecerá aqui automaticamente após o envio. Você também pode colar o texto diretamente..."
-              class="w-full flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-600"></textarea>
           </div>
         </div>
       </section>
@@ -410,9 +347,10 @@
     let salasPorAno = carregarConfigSalas();
     const ABAS_ANOS = Object.keys(DEFAULT_SALAS_POR_ANO);
 
-    let viewAtual = "anos"; // "anos" | "salas" | "editor"
+    let viewAtual = "anos"; // "anos" | "salas" | "materias" | "editor"
     let abaAtiva = ABAS_ANOS[0];
     let salaAtiva = salasPorAno[abaAtiva][0];
+    let materiaAtiva = "";
 
     function carregarConfigSalas() {
       try {
@@ -474,11 +412,11 @@
       };
     }
 
-    function criarEstadoInicial(nomeSala) {
+    function criarEstadoInicial(nomeSala, nomeMateria) {
       return {
         escola: "JOSÉ THEODORO DE MORAES",
         professor: "",
-        componente: "",
+        componente: nomeMateria || "",
         turma: nomeSala || "",
         mes: "Outubro",
         bimestre: "4º Bimestre",
@@ -486,8 +424,10 @@
       };
     }
 
-    function getStorageKey(nomeSala) {
-      return STORAGE_KEY_PREFIX + nomeSala.replace(/\s+/g, "_");
+    function getStorageKey(nomeSala, nomeMateria) {
+      const s = (nomeSala || salaAtiva || "").replace(/\s+/g, "_");
+      const m = (nomeMateria !== undefined ? nomeMateria : materiaAtiva || "").replace(/\s+/g, "_");
+      return m ? (STORAGE_KEY_PREFIX + s + "__" + m) : (STORAGE_KEY_PREFIX + s);
     }
 
     function temPlanoSalvo(nomeSala) {
@@ -514,15 +454,15 @@
       } catch (e) {}
     }
 
-    function carregarLocal(nomeSala) {
+    function carregarLocal(nomeSala, nomeMateria) {
       try {
-        const raw = localStorage.getItem(getStorageKey(nomeSala));
+        const raw = localStorage.getItem(getStorageKey(nomeSala, nomeMateria));
         if (raw) {
           estado = JSON.parse(raw);
           return;
         }
       } catch (e) {}
-      estado = criarEstadoInicial(nomeSala);
+      estado = criarEstadoInicial(nomeSala, nomeMateria);
     }
 
     // ==================== NAVEGAÇÃO ENTRE TELAS ====================
@@ -539,7 +479,7 @@
       btnHome.onclick = () => irParaView("anos");
       bc.appendChild(btnHome);
 
-      if (viewAtual === "salas" || viewAtual === "editor") {
+      if (viewAtual === "salas" || viewAtual === "materias" || viewAtual === "editor") {
         const sep1 = document.createElement("span");
         sep1.className = "text-slate-400";
         sep1.textContent = "›";
@@ -555,16 +495,32 @@
         bc.appendChild(btnAno);
       }
 
-      if (viewAtual === "editor") {
+      if (viewAtual === "materias" || viewAtual === "editor") {
         const sep2 = document.createElement("span");
         sep2.className = "text-slate-400";
         sep2.textContent = "›";
         bc.appendChild(sep2);
 
-        const spanSala = document.createElement("span");
-        spanSala.className = "text-teal-700 font-extrabold";
-        spanSala.textContent = salaAtiva;
-        bc.appendChild(spanSala);
+        const btnSala = document.createElement("button");
+        btnSala.type = "button";
+        btnSala.textContent = salaAtiva;
+        btnSala.className = viewAtual === "materias"
+          ? "text-teal-700 font-extrabold cursor-default"
+          : "hover:text-teal-700 underline-offset-2 hover:underline cursor-pointer";
+        btnSala.onclick = () => irParaView("materias");
+        bc.appendChild(btnSala);
+      }
+
+      if (viewAtual === "editor" && materiaAtiva) {
+        const sep3 = document.createElement("span");
+        sep3.className = "text-slate-400";
+        sep3.textContent = "›";
+        bc.appendChild(sep3);
+
+        const spanMat = document.createElement("span");
+        spanMat.className = "text-violet-700 font-extrabold";
+        spanMat.textContent = materiaAtiva;
+        bc.appendChild(spanMat);
       }
     }
 
@@ -576,6 +532,7 @@
 
       document.getElementById("viewAnos").classList.toggle("hidden", view !== "anos");
       document.getElementById("viewSalas").classList.toggle("hidden", view !== "salas");
+      document.getElementById("viewMaterias").classList.toggle("hidden", view !== "materias");
       document.getElementById("viewEditor").classList.toggle("hidden", view !== "editor");
       document.getElementById("editorHeaderActions").classList.toggle("hidden", view !== "editor");
 
@@ -585,11 +542,14 @@
         renderGridAnos();
       } else if (view === "salas") {
         renderGridSalas();
+      } else if (view === "materias") {
+        renderGridMaterias();
       } else if (view === "editor") {
-        document.getElementById("tituloSalaAtiva").textContent = salaAtiva;
-        document.getElementById("subtituloSalaAtiva").textContent = salaAtiva;
-        document.getElementById("labelVoltarAno").textContent = abaAtiva;
-        carregarLocal(salaAtiva);
+        const labelCompleto = materiaAtiva ? (salaAtiva + " — " + materiaAtiva) : salaAtiva;
+        document.getElementById("tituloSalaAtiva").textContent = labelCompleto;
+        document.getElementById("subtituloSalaAtiva").textContent = labelCompleto;
+        document.getElementById("labelVoltarAno").textContent = salaAtiva;
+        carregarLocal(salaAtiva, materiaAtiva);
         sincronizarCabecalhoInputs();
         renderSemanas();
       }
@@ -664,12 +624,17 @@
           ` : ""}
           <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between w-full">
             <span class="text-xs font-medium text-slate-500">${abaAtiva}</span>
-            <span class="text-xs font-bold text-teal-700 group-hover:translate-x-1 transition">Abrir plano →</span>
+            <span class="text-xs font-bold text-teal-700 group-hover:translate-x-1 transition">${isEnsinoFundamental(abaAtiva) ? "Ver matérias →" : "Abrir plano →"}</span>
           </div>
         `;
         btn.addEventListener("click", () => {
           salaAtiva = sala;
-          irParaView("editor");
+          if (isEnsinoFundamental(abaAtiva)) {
+            irParaView("materias");
+          } else {
+            materiaAtiva = "";
+            irParaView("editor");
+          }
         });
         grid.appendChild(btn);
       });
@@ -677,7 +642,61 @@
 
     document.getElementById("btnHeaderHome").addEventListener("click", () => irParaView("anos"));
     document.getElementById("btnVoltarAnos").addEventListener("click", () => irParaView("anos"));
-    document.getElementById("btnVoltarSalas").addEventListener("click", () => irParaView("salas"));
+
+    function temPlanoMateriaSalvo(nomeSala, nomeMateria) {
+      try {
+        const raw = localStorage.getItem(getStorageKey(nomeSala, nomeMateria));
+        if (!raw) return false;
+        const dados = JSON.parse(raw);
+        return Boolean(
+          (dados.professor && dados.professor.trim()) ||
+          (dados.semanas && dados.semanas.some(s => s.periodo || s.aulas.some(a => a.materialDigital || a.desenvolvimento)))
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function renderGridMaterias() {
+      document.getElementById("tituloSalaMaterias").textContent = salaAtiva;
+      document.getElementById("labelVoltarAnoMaterias").textContent = abaAtiva;
+      const grid = document.getElementById("gridMaterias");
+      grid.innerHTML = "";
+
+      MATERIAS_FUNDAMENTAL.forEach(materia => {
+        const preenchido = temPlanoMateriaSalvo(salaAtiva, materia);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "group text-left bg-white border border-slate-200 hover:border-blue-500 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all p-5 cursor-pointer flex flex-col justify-between";
+        btn.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-base font-extrabold text-slate-900 group-hover:text-blue-700 transition leading-snug">${escapeAttr(materia)}</h3>
+            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${preenchido ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500 border border-slate-200"}">
+              ${preenchido ? "Com plano" : "Vazio"}
+            </span>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between w-full">
+            <span class="text-xs font-medium text-slate-500">${escapeAttr(salaAtiva)}</span>
+            <span class="text-xs font-bold text-blue-700 group-hover:translate-x-1 transition">Abrir plano →</span>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          materiaAtiva = materia;
+          irParaView("editor");
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("btnVoltarSalasDeMaterias").addEventListener("click", () => irParaView("salas"));
+
+    document.getElementById("btnVoltarSalas").addEventListener("click", () => {
+      if (isEnsinoFundamental(abaAtiva)) {
+        irParaView("materias");
+      } else {
+        irParaView("salas");
+      }
+    });
 
     document.getElementById("btnAdicionarSala").addEventListener("click", () => {
       const prefixo = abaAtiva.replace(" Ano", "");
@@ -1483,313 +1502,7 @@
   </script>
 
 
-  <script>
-    // ==================== MAPA FOCO (PDF TRANSCRITO + FILTRO ANO / SALA / BIMESTRE + AUXÍLIO IA) ====================
-    const MAPA_FOCO_PREFIX = "jtm_mapa_foco_v2_";
-    const GEMINI_KEY_STORAGE = "jtm_gemini_api_key_v1";
-    const BIMESTRES_LISTA = ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"];
-
-    let mfAnoAtivo = abaAtiva || "6º Ano";
-    let mfSalaAtiva = salaAtiva || "6º A";
-    let mfBimestreAtivo = "4º Bimestre";
-
-    function getMapaFocoKey(sala, bimestre) {
-      const s = (sala || mfSalaAtiva || "geral").replace(/\s+/g, "_");
-      const b = (bimestre || mfBimestreAtivo || "1_Bimestre").replace(/\s+/g, "_");
-      return MAPA_FOCO_PREFIX + s + "__" + b;
-    }
-
-    function atualizarLabelFiltroMapaFoco() {
-      const anoLbl = document.getElementById("mapaFocoAnoLabel");
-      const filtroLbl = document.getElementById("mapaFocoFiltroAtivoLabel");
-      if (anoLbl) anoLbl.textContent = mfAnoAtivo;
-      if (filtroLbl) filtroLbl.textContent = mfSalaAtiva + " • " + mfBimestreAtivo;
-    }
-
-    function renderMapaFocoAnos() {
-      const container = document.getElementById("mapaFocoAnosBtns");
-      if (!container) return;
-      container.innerHTML = "";
-
-      ABAS_ANOS.forEach(ano => {
-        const ativo = ano === mfAnoAtivo;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = ano;
-        btn.className = ativo
-          ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-violet-600 text-white shadow-sm transition cursor-pointer"
-          : "px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-violet-50 text-slate-700 hover:text-violet-700 border border-slate-200 transition cursor-pointer";
-        btn.addEventListener("click", () => {
-          mfAnoAtivo = ano;
-          const salas = (salasPorAno && salasPorAno[ano]) ? salasPorAno[ano] : [];
-          if (salas.length > 0 && !salas.includes(mfSalaAtiva)) {
-            mfSalaAtiva = salas[0];
-          }
-          renderMapaFocoAnos();
-          renderMapaFocoSalas();
-          renderMapaFocoBimestres();
-          carregarMapaFocoSala();
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    function renderMapaFocoSalas() {
-      const container = document.getElementById("mapaFocoSalasBtns");
-      if (!container) return;
-      container.innerHTML = "";
-
-      const salas = (salasPorAno && salasPorAno[mfAnoAtivo]) ? salasPorAno[mfAnoAtivo] : [];
-      salas.forEach(sala => {
-        const ativo = sala === mfSalaAtiva;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = sala;
-        btn.className = ativo
-          ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-teal-600 text-white shadow-sm transition cursor-pointer"
-          : "px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-teal-50 text-slate-700 hover:text-teal-700 border border-slate-300 transition cursor-pointer";
-        btn.addEventListener("click", () => {
-          mfSalaAtiva = sala;
-          renderMapaFocoSalas();
-          renderMapaFocoBimestres();
-          carregarMapaFocoSala();
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    function renderMapaFocoBimestres() {
-      const container = document.getElementById("mapaFocoBimestreTabs");
-      if (!container) return;
-      container.innerHTML = "";
-
-      BIMESTRES_LISTA.forEach(bim => {
-        const ativo = bim === mfBimestreAtivo;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = bim;
-        btn.className = ativo
-          ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-violet-700 shadow-sm border border-violet-200 transition cursor-pointer"
-          : "px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-violet-700 hover:bg-white/60 transition cursor-pointer";
-        btn.addEventListener("click", () => {
-          mfBimestreAtivo = bim;
-          renderMapaFocoBimestres();
-          carregarMapaFocoSala();
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    function carregarMapaFocoSala() {
-      atualizarLabelFiltroMapaFoco();
-      const txtEl = document.getElementById("txtMapaFocoTranscrito");
-      const statusEl = document.getElementById("statusMapaFoco");
-      if (!txtEl || !statusEl) return;
-      try {
-        const raw = localStorage.getItem(getMapaFocoKey(mfSalaAtiva, mfBimestreAtivo));
-        if (raw) {
-          const obj = JSON.parse(raw);
-          txtEl.value = obj.texto || "";
-          statusEl.textContent = obj.nomeArquivo
-            ? "✅ " + mfSalaAtiva + " (" + mfBimestreAtivo + "): " + obj.nomeArquivo
-            : (obj.texto ? "✅ Texto salvo (" + mfSalaAtiva + " • " + mfBimestreAtivo + ")" : "Nenhum PDF vinculado");
-        } else {
-          txtEl.value = "";
-          statusEl.textContent = "Nenhum PDF vinculado (" + mfSalaAtiva + " • " + mfBimestreAtivo + ")";
-        }
-      } catch (e) {}
-    }
-
-    function salvarMapaFocoSala(texto, nomeArquivo) {
-      try {
-        const key = getMapaFocoKey(mfSalaAtiva, mfBimestreAtivo);
-        const anterior = JSON.parse(localStorage.getItem(key) || "{}");
-        const novo = {
-          texto: texto !== undefined ? texto : (anterior.texto || ""),
-          nomeArquivo: nomeArquivo !== undefined ? nomeArquivo : (anterior.nomeArquivo || "")
-        };
-        localStorage.setItem(key, JSON.stringify(novo));
-        const statusEl = document.getElementById("statusMapaFoco");
-        if (statusEl) {
-          statusEl.textContent = novo.nomeArquivo
-            ? "✅ " + mfSalaAtiva + " (" + mfBimestreAtivo + "): " + novo.nomeArquivo
-            : (novo.texto ? "✅ Texto salvo (" + mfSalaAtiva + " • " + mfBimestreAtivo + ")" : "Nenhum PDF vinculado");
-        }
-      } catch (e) {}
-    }
-
-    document.getElementById("btnAbrirMapaFoco").addEventListener("click", () => {
-      const sec = document.getElementById("mapaFocoAnosBtns");
-      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-
-    document.getElementById("txtMapaFocoTranscrito").addEventListener("input", (e) => {
-      salvarMapaFocoSala(e.target.value);
-    });
-
-    document.getElementById("inputMapaFocoPdf").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const statusEl = document.getElementById("statusMapaFoco");
-      const txtEl = document.getElementById("txtMapaFocoTranscrito");
-      statusEl.textContent = "⏳ Lendo e transcrevendo arquivo...";
-
-      try {
-        if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-          if (!window.pdfjsLib) {
-            alert("Leitor de PDF ainda está carregando. Tente novamente em alguns segundos.");
-            statusEl.textContent = "Erro ao carregar leitor de PDF";
-            return;
-          }
-          const arrayBuffer = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-          let fullText = "";
-          for (let i = 1; i <= pdf.numPages; i++) {
-            const page = await pdf.getPage(i);
-            const content = await page.getTextContent();
-            const strings = content.items.map(item => item.str);
-            fullText += "\n--- Página " + i + " ---\n" + strings.join(" ") + "\n";
-          }
-          txtEl.value = fullText.trim();
-          salvarMapaFocoSala(txtEl.value, file.name);
-        } else {
-          const text = await file.text();
-          txtEl.value = text;
-          salvarMapaFocoSala(text, file.name);
-        }
-      } catch (err) {
-        console.error(err);
-        statusEl.textContent = "❌ Não foi possível ler o PDF";
-        alert("Erro ao transcrever o PDF. Verifique se o arquivo não está protegido por senha ou escaneado como imagem.");
-      }
-      e.target.value = "";
-    });
-
-    function extrairDadosBasicosMapa(texto) {
-      const linhas = texto.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      const aulasMatch = texto.match(/Aula\s*\d+[^\n.]*/gi) || [];
-      const aeMatch = texto.match(/AE\s*\d+[^\n]*/gi) || [];
-      return {
-        materialDigital: aulasMatch.slice(0, 3).join("\n") || (linhas[0] || ""),
-        aprendizagemEssencial: aeMatch.slice(0, 2).join("\n") || (linhas[1] || ""),
-        desenvolvimento: texto.slice(0, 600).trim()
-      };
-    }
-
-    document.getElementById("btnPreencherAutoMapa").addEventListener("click", () => {
-      const texto = document.getElementById("txtMapaFocoTranscrito").value.trim();
-      if (!texto) {
-        alert("Anexe um PDF do Mapa Foco ou cole o texto transcrito para " + mfSalaAtiva + " (" + mfBimestreAtivo + ") primeiro!");
-        return;
-      }
-      const extraido = extrairDadosBasicosMapa(texto);
-      if (!estado.semanas || estado.semanas.length === 0) {
-        estado.semanas = [criarSemanaPadrao()];
-      }
-      const sem = estado.semanas[0];
-      if (!sem.aulas || sem.aulas.length === 0) {
-        sem.aulas = [criarAulaPadrao()];
-      }
-      const aula = sem.aulas[0];
-      aula.materialDigital = extraido.materialDigital || aula.materialDigital;
-      aula.aprendizagemEssencial = extraido.aprendizagemEssencial || aula.aprendizagemEssencial;
-      aula.desenvolvimento = extraido.desenvolvimento || aula.desenvolvimento;
-      salvarLocal();
-      renderSemanas();
-      alert("Informações extraídas de " + mfSalaAtiva + " (" + mfBimestreAtivo + ") e preenchidas na Semana 1 - Registro 1!");
-    });
-
-    document.getElementById("btnCopiarPromptIA").addEventListener("click", async () => {
-      const texto = document.getElementById("txtMapaFocoTranscrito").value.trim();
-      if (!texto) {
-        alert("Anexe um PDF do Mapa Foco ou cole o texto transcrito para " + mfSalaAtiva + " (" + mfBimestreAtivo + ") primeiro!");
-        return;
-      }
-      const comp = estado.componente || "Componente Curricular";
-      const promptTxt = "Com base no texto do MAPA FOCO abaixo para a turma \"" + mfSalaAtiva + "\" (" + mfBimestreAtivo + " - " + comp + "), organize e preencha o Plano de Aula com os campos exatos:\n\n" +
-        "1. Número e Título do Material Digital:\n" +
-        "2. Aprendizagem Essencial*:\n" +
-        "3. Desenvolvimento (Passo a passo, metodologias e estratégias):\n\n" +
-        "Texto do Mapa Foco:\n\"\"\"\n" + texto + "\n\"\"\"";
-      try {
-        await navigator.clipboard.writeText(promptTxt);
-        alert("Prompt de " + mfSalaAtiva + " (" + mfBimestreAtivo + ") copiado! Agora basta colar aqui no Gemini para receber os campos prontos.");
-      } catch (e) {
-        prompt("Copie o texto abaixo:", promptTxt);
-      }
-    });
-
-    document.getElementById("btnConfigurarChaveIA").addEventListener("click", async () => {
-      const texto = document.getElementById("txtMapaFocoTranscrito").value.trim();
-      if (!texto) {
-        alert("Anexe um PDF do Mapa Foco ou cole o texto transcrito para " + mfSalaAtiva + " (" + mfBimestreAtivo + ") primeiro!");
-        return;
-      }
-      let apiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
-      if (!apiKey) {
-        apiKey = prompt("Cole sua chave de API do Google Gemini (Gemini API Key) para preencher automaticamente dentro do site:");
-        if (!apiKey || !apiKey.trim()) return;
-        apiKey = apiKey.trim();
-        localStorage.setItem(GEMINI_KEY_STORAGE, apiKey);
-      }
-
-      const statusEl = document.getElementById("statusMapaFoco");
-      statusEl.textContent = "✨ Gerando com IA Gemini...";
-
-      try {
-        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [{
-                text: "Você é um assistente pedagógico. Com base no texto do Mapa Foco abaixo para a turma " + mfSalaAtiva + " (" + mfBimestreAtivo + "), retorne APENAS um JSON válido com as chaves: \"materialDigital\" (Número e Título do Material Digital), \"aprendizagemEssencial\" (Aprendizagem Essencial*) e \"desenvolvimento\" (Passo a passo, metodologias e estratégias). Texto:\n\n" + texto
-              }]
-            }]
-          })
-        });
-        const data = await resp.json();
-        const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
-        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) throw new Error("Resposta da IA não retornou JSON válido.");
-        const parsed = JSON.parse(jsonMatch[0]);
-
-        if (!estado.semanas || estado.semanas.length === 0) estado.semanas = [criarSemanaPadrao()];
-        const sem = estado.semanas[0];
-        if (!sem.aulas || sem.aulas.length === 0) sem.aulas = [criarAulaPadrao()];
-        const aula = sem.aulas[0];
-
-        if (parsed.materialDigital) aula.materialDigital = parsed.materialDigital;
-        if (parsed.aprendizagemEssencial) aula.aprendizagemEssencial = parsed.aprendizagemEssencial;
-        if (parsed.desenvolvimento) aula.desenvolvimento = parsed.desenvolvimento;
-
-        salvarLocal();
-        renderSemanas();
-        statusEl.textContent = "✅ Preenchido com IA Gemini (" + mfSalaAtiva + " • " + mfBimestreAtivo + ")!";
-        alert("Campos preenchidos automaticamente com a IA Gemini na Semana 1 - Registro 1!");
-      } catch (err) {
-        console.error(err);
-        statusEl.textContent = "❌ Erro na API Gemini";
-        if (confirm("Erro ao chamar a API do Gemini. Deseja remover a chave salva para digitar outra?")) {
-          localStorage.removeItem(GEMINI_KEY_STORAGE);
-        }
-      }
-    });
-
-    const _origIrParaView = irParaView;
-    irParaView = function(view) {
-      _origIrParaView(view);
-      if (view === "editor") {
-        mfAnoAtivo = abaAtiva || "6º Ano";
-        mfSalaAtiva = salaAtiva || "6º A";
-        mfBimestreAtivo = (estado && estado.bimestre) ? estado.bimestre : "4º Bimestre";
-        renderMapaFocoAnos();
-        renderMapaFocoSalas();
-        renderMapaFocoBimestres();
-        carregarMapaFocoSala();
-      }
-    };
-  </script>
+  
 
 </body>
 </html>
