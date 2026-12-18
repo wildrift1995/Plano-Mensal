@@ -2056,7 +2056,11 @@
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
         const text = content.items.map(it => it.str).join(" ");
-        if (!/Escopo-Sequ[eê]ncia/i.test(text)) continue;
+        const temTexto = text.trim().length > 20;
+        if (!temTexto) continue;
+
+        const ehRelevante = /Escopo\s*[-–e]?\s*Sequ[eê]ncia|Bimestre|Habilidade|Aprendizagem\s*Essencial|Aula\s*\d+|EF\d{2}[A-Z]{2}\d{2}|EM13[A-Z]{3}\d{3}/i.test(text);
+        if (!ehRelevante) continue;
 
         const mSerie = text.match(/([1-9])[ªº°a]\s*S[eé]rie|([1-9])[º°o]\s*Ano/i);
         if (mSerie) currentSerie = (mSerie[1] || mSerie[2]) + "º Ano";
@@ -2071,16 +2075,42 @@
           serie: currentSerie,
           bimestre: currentBim,
           aula: "Pág. " + i,
-          titulo: "Conteúdo Escopo-Sequência (" + currentSerie + " - " + currentBim + ")",
-          conteudo: text.slice(0, 380).trim() + "...",
+          titulo: "Conteúdo (" + currentSerie + " - " + currentBim + ")",
+          conteudo: text.slice(0, 420).trim() + (text.length > 420 ? "..." : ""),
           objetivos: "",
           habilidades: habs.join(", "),
           ae: aeText
         });
       }
 
+      // Fallback: se nenhuma página bateu com os termos acima, importa qualquer página com texto
       if (aulasExtraidas.length === 0) {
-        status.textContent = "Não foram encontradas páginas com Escopo-Sequência neste PDF.";
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const text = content.items.map(it => it.str).join(" ").trim();
+          if (text.length < 30) continue;
+          const mSerie = text.match(/([1-9])[ªº°a]\s*S[eé]rie|([1-9])[º°o]\s*Ano/i);
+          if (mSerie) currentSerie = (mSerie[1] || mSerie[2]) + "º Ano";
+          const mBim = text.match(/([1-4])[º°o]\s*Bimestre/i);
+          if (mBim) currentBim = mBim[1] + "º Bimestre";
+          const habs = Array.from(new Set(text.match(codRegex) || []));
+          const aeMatch = text.match(/AE\s*\d+\s*[-–]\s*[^.]+\./g);
+          aulasExtraidas.push({
+            serie: currentSerie,
+            bimestre: currentBim,
+            aula: "Pág. " + i,
+            titulo: "Página " + i + " (" + materia + ")",
+            conteudo: text.slice(0, 420) + (text.length > 420 ? "..." : ""),
+            objetivos: "",
+            habilidades: habs.join(", "),
+            ae: aeMatch ? aeMatch[0] : ""
+          });
+        }
+      }
+
+      if (aulasExtraidas.length === 0) {
+        status.textContent = "Este PDF parece ser apenas imagem (sem texto selecionável) e não pôde ser lido automaticamente.";
         return;
       }
       const db = getDB();
