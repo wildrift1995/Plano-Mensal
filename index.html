@@ -20,6 +20,69 @@
       font-weight: 600;
       color: #1e3a8a;
     }
+  
+    /* === BANCO DE DADOS DO CURRÍCULO PRIORIZADO === */
+    .btn-curriculo {
+      background: #fff; color: var(--brand); border: 1.5px solid var(--brand);
+      padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 13px;
+      cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-curriculo:hover { background: var(--brand-soft); }
+    .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .db-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 2px 6px rgba(15,23,42,.04);
+    }
+    .db-card h4 { margin: 0; font-size: 15px; color: var(--brand-dark); }
+    .db-card .db-meta { font-size: 12px; color: var(--muted); }
+    .db-card .db-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .import-box {
+      border: 2px dashed var(--brand); background: var(--brand-soft); border-radius: 10px;
+      padding: 18px; margin-bottom: 20px;
+    }
+    .import-box h3 { margin: 0 0 6px; font-size: 15px; color: var(--brand-dark); }
+    .import-box p { margin: 0 0 12px; font-size: 13px; color: var(--ink); }
+    .import-form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .import-form-row input[type="text"], .import-form-row select {
+      padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff;
+    }
+    .db-search-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+    }
+    .db-search-bar label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .db-search-bar select, .db-search-bar input {
+      padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+    }
+    .btn-pick-curriculo {
+      background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; border-radius: 5px;
+      padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .btn-pick-curriculo:hover { background: #bae6fd; }
+    .modal-curriculo-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 2000;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-curriculo-box {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 820px; max-height: 85vh;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,.25);
+    }
+    .modal-curriculo-head {
+      padding: 14px 18px; background: var(--brand); color: #fff;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-curriculo-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .aula-pick-item {
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
+      background: #f8fafc; transition: .15s;
+    }
+    .aula-pick-item:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .aula-pick-item h5 { margin: 0 0 4px; font-size: 14px; color: var(--brand-dark); }
+    .aula-pick-item p { margin: 2px 0; font-size: 12px; color: var(--ink); }
+    .aula-pick-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .badge-hab { background: #e2e8f0; color: #1e293b; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+
   </style>
 </head>
 <body class="min-h-screen text-slate-800">
@@ -1551,6 +1614,351 @@
 
 
   
+
+
+<script>
+(function() {
+  const DB_KEY = "curriculo_priorizado_db_v1";
+  const DEFAULT_GUIAS = [{"id": "ed_fisica_em_2027", "materia": "Educação Física", "etapa": "Ensino Médio", "ano": "2027", "arquivo": "Educação Física - Ensino Médio - 2027.pdf", "aulas": [{"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 01", "titulo": "Esporte de invasão: As várias caras do Futebol", "conteudo": "Diferentes possibilidades de se praticar o Futebol. Futebol como prática democrática. Futebol de campo, society, futsal e fútbol callejero.", "objetivos": "Identificar as diferentes práticas do futebol. Apropriar-se criticamente de processos de pesquisa e busca de informações. Relacionar a história e os aspectos culturais do futebol com a sociedade.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704, EM13CO21, EM13CO22", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 02", "titulo": "Futebol de Campo adaptado", "conteudo": "Futebol de campo adaptado para o espaço escolar.", "objetivos": "Identificar regras e espaços para a prática. Experimentar uma partida de futebol de campo no ambiente escolar, de acordo com as possibilidades.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 03", "titulo": "Partida de Futebol de Campo", "conteudo": "Prática do futebol de campo adaptado.", "objetivos": "Praticar o futebol de campo. Identificar conflitos de interesse, preconceitos e ideologias presentes nos discursos veiculados nas diferentes mídias.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 04", "titulo": "Futebol Society adaptado", "conteudo": "Futebol society de maneira adaptada para o espaço escolar.", "objetivos": "Identificar regras e espaços para a prática. Experimentar uma partida de futebol society no ambiente escolar.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 05", "titulo": "Partida de Futebol Society", "conteudo": "Prática do futebol society.", "objetivos": "Praticar o futebol society. Discutir as questões em torno dos princípios e valores de equidade.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 06", "titulo": "Brincando de futsal", "conteudo": "Jogos pré-desportivos do futsal.", "objetivos": "Vivenciar um jogo pré-desportivo do futsal valorizando o trabalho coletivo e o protagonismo. Identificar semelhanças e diferenças entre jogos pré-desportivos e a modalidade esportiva de referência.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 07", "titulo": "Avançando nos fundamentos do Futsal", "conteudo": "Exercícios coletivos: fundamentos do futsal.", "objetivos": "Praticar os fundamentos do futsal de maneira mais técnica e aprofundada.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 08", "titulo": "Uma partida de Futsal", "conteudo": "Prática do futsal.", "objetivos": "Praticar o futsal e identificar visões de mundo, conflitos de interesse, preconceitos e ideologias presentes.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 09", "titulo": "Conhecendo o Fútbol Callejero", "conteudo": "Regras, objetivos e vivências do fútbol callejero.", "objetivos": "Promover a cidadania, a solidariedade e a reflexão sobre a prática do esporte em comunidade. Dialogar com os princípios e valores de equidade assentados na democracia.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 10", "titulo": "Vivenciando o Fútbol Callejero", "conteudo": "Prática do fútbol callejero.", "objetivos": "Promover a cidadania, a solidariedade e a reflexão sobre a prática do esporte em comunidade. Analisar e discutir preconceitos e ideologias relacionados ao fútbol callejero.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 11", "titulo": "Meu Futebol predileto", "conteudo": "Vivência de um futebol elencado pela turma.", "objetivos": "Identificar e discutir preconceitos e ideologias relacionados à cultura do futebol. Compreender o esporte como prática democrática e participativa.", "habilidades": "EM13LGG102, EM13LGG204, EM13LGG704, EM13CO21, EM13CO22", "ae": "AE1 - Praticar o futebol e suas variações, analisando os discursos midiáticos, valorizando a participação democrática, a equidade e o trabalho coletivo."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 12", "titulo": "Esporte Paralímpico: Goalball", "conteudo": "História e importância dos esportes paralímpicos. Modalidades paralímpicas. Apresentação e papel inclusivo do goalball.", "objetivos": "Mapear e identificar possibilidades de atuação social, cultural e esportiva por meio do goalball. Analisar preconceitos e estereótipos relacionados às pessoas com deficiência.", "habilidades": "EM13LGG305, EM13LGG502", "ae": "AE2 - Experimentar o goalball, analisando preconceitos e estereótipos, para refletir em relação à inclusão, cooperação, respeito e ética."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 13", "titulo": "Goalball: inclusão, cultura e atuação social", "conteudo": "Goalball de maneira adaptada para o espaço escolar.", "objetivos": "Experimentar o goalball e adaptar essa prática para ser realizada na escola por todos os estudantes. Identificar desafios e buscar alternativas para superá-los.", "habilidades": "EM13LGG305, EM13LGG502", "ae": "AE2 - Experimentar o goalball, analisando preconceitos e estereótipos, para refletir em relação à inclusão, cooperação, respeito e ética."}, {"serie": "1º Ano", "bimestre": "1º Bimestre", "aula": "Aula 14", "titulo": "Vivenciando o Goalball", "conteudo": "Prática do goalball.", "objetivos": "Vivenciar, de maneira adaptada, o goalball, respeitando as diferenças individuais e valorizando a importância dessa prática.", "habilidades": "EM13LGG305, EM13LGG502", "ae": "AE2 - Experimentar o goalball, analisando preconceitos e estereótipos, para refletir em relação à inclusão, cooperação, respeito e ética."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 01", "titulo": "Esporte de invasão ou territorial: Rugby e Futebol americano", "conteudo": "Surgimento e diferenças entre o Rugby e o Futebol americano. Fundamentos e regras.", "objetivos": "Identificar modalidades esportivas pouco praticadas no Brasil reconhecendo suas origens. Reconhecer o uso do inglês como língua de comunicação global.", "habilidades": "EM13LGG102, EM13LGG401, EM13LGG403", "ae": "AE3 - Praticar o rugby e o futebol americano, compreendendo suas características e regras, analisando preconceitos presentes nas mídias."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 02", "titulo": "Aprendendo a jogar Rugby", "conteudo": "Regras e possíveis adaptações do Rugby.", "objetivos": "Conhecer e analisar as regras do rugby. Experimentar essa prática, identificando desafios e buscando alternativas para superá-los.", "habilidades": "EM13LGG102, EM13LGG401, EM13LGG403", "ae": "AE3 - Praticar o rugby e o futebol americano, compreendendo suas características e regras, analisando preconceitos presentes nas mídias."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 03", "titulo": "Exercícios de Rugby", "conteudo": "Exercícios para desenvolvimento técnico e condicionamento físico.", "objetivos": "Vivenciar os exercícios pertinentes ao rugby de maneira mais técnica e aprofundada.", "habilidades": "EM13LGG102, EM13LGG401, EM13LGG403", "ae": "AE3 - Praticar o rugby e o futebol americano, compreendendo suas características e regras, analisando preconceitos presentes nas mídias."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 04", "titulo": "Partida de Rugby", "conteudo": "Prática do Rugby.", "objetivos": "Praticar o rugby em diferentes espaços e com recursos distintos. Analisar e superar preconceitos.", "habilidades": "EM13LGG102, EM13LGG401, EM13LGG403", "ae": "AE3 - Praticar o rugby e o futebol americano, compreendendo suas características e regras, analisando preconceitos presentes nas mídias."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 05", "titulo": "Aprendendo a jogar Futebol Americano", "conteudo": "Regras e possíveis adaptações do Futebol americano.", "objetivos": "Experimentar e analisar as regras do futebol americano. Reconhecer o uso do inglês nos comandos da modalidade.", "habilidades": "EM13LGG102, EM13LGG401, EM13LGG403", "ae": "AE3 - Praticar o rugby e o futebol americano, compreendendo suas características e regras, analisando preconceitos presentes nas mídias."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 06", "titulo": "Treino de Futebol Americano", "conteudo": "Exercícios de preparação física e treinamento técnico.", "objetivos": "Vivenciar os exercícios pertinentes ao futebol americano de forma técnica e aprofundada.", "habilidades": "EM13LGG102, EM13LGG401, EM13LGG403", "ae": "AE3 - Praticar o rugby e o futebol americano, compreendendo suas características e regras, analisando preconceitos presentes nas mídias."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 07", "titulo": "Partida de Futebol Americano", "conteudo": "Prática do Futebol americano.", "objetivos": "Praticar o futebol americano em diferentes espaços e com recursos distintos. Identificar e discutir preconceitos e ideologias.", "habilidades": "EM13LGG102, EM13LGG401, EM13LGG403", "ae": "AE3 - Praticar o rugby e o futebol americano, compreendendo suas características e regras, analisando preconceitos presentes nas mídias."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 08", "titulo": "Explorando Danças do Brasil e do Mundo", "conteudo": "Samba de roda, significado cultural do carnaval, história do ballet clássico, dança moderna e contemporânea.", "objetivos": "Apreciar esteticamente as diversas produções artísticas e culturais de dança, considerando características locais, regionais e globais.", "habilidades": "EM13LGG201, EM13LGG601, EM13LGG602", "ae": "AE4 - Experimentar as danças do Brasil e do mundo, apreciando suas manifestações culturais, para ampliação da sensibilidade, imaginação e criatividade."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 09", "titulo": "Samba de Roda: Música e Ritmo", "conteudo": "Musicalidade, ritmo e expressão corporal.", "objetivos": "Identificar o ritmo e a musicalidade do samba de roda. Interpretar corporalmente valorizando espontaneidade e criatividade.", "habilidades": "EM13LGG201, EM13LGG601, EM13LGG602", "ae": "AE4 - Experimentar as danças do Brasil e do mundo, apreciando suas manifestações culturais, para ampliação da sensibilidade, imaginação e criatividade."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 10", "titulo": "Samba de Roda: Passo a Passo", "conteudo": "Movimentos básicos do samba de roda: ginga, miudinho e trança.", "objetivos": "Experimentar os movimentos básicos do samba de roda. Reconhecer a diversidade cultural brasileira.", "habilidades": "EM13LGG201, EM13LGG601, EM13LGG602", "ae": "AE4 - Experimentar as danças do Brasil e do mundo, apreciando suas manifestações culturais, para ampliação da sensibilidade, imaginação e criatividade."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 11", "titulo": "Carnaval na Escola", "conteudo": "Atividade de imaginação, criação e expressão corporal.", "objetivos": "Valorizar o carnaval como espaço de partilha e celebração.", "habilidades": "EM13LGG201, EM13LGG601, EM13LGG602", "ae": "AE4 - Experimentar as danças do Brasil e do mundo, apreciando suas manifestações culturais, para ampliação da sensibilidade, imaginação e criatividade."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 12", "titulo": "Ballet clássico", "conteudo": "Movimentos básicos do ballet.", "objetivos": "Experimentar movimentos característicos do ballet clássico, respeitando as possibilidades do próprio corpo. Refletir sobre preconceitos e estereótipos.", "habilidades": "EM13LGG201, EM13LGG601, EM13LGG602", "ae": "AE4 - Experimentar as danças do Brasil e do mundo, apreciando suas manifestações culturais, para ampliação da sensibilidade, imaginação e criatividade."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 13", "titulo": "Dança contemporânea - Exploração", "conteudo": "Exploração livre de movimentos e improvisação guiada.", "objetivos": "Praticar a expressão corporal, musicalidade, sensibilidade, imaginação e criatividade por meio da dança contemporânea.", "habilidades": "EM13LGG201, EM13LGG601, EM13LGG602", "ae": "AE4 - Experimentar as danças do Brasil e do mundo, apreciando suas manifestações culturais, para ampliação da sensibilidade, imaginação e criatividade."}, {"serie": "1º Ano", "bimestre": "2º Bimestre", "aula": "Aula 14", "titulo": "Dança contemporânea - Criação", "conteudo": "Criação coletiva em dança contemporânea.", "objetivos": "Valorizar o trabalho em grupo durante processos de criação em dança. Produzir e apreciar composições coletivas.", "habilidades": "EM13LGG201, EM13LGG601, EM13LGG602", "ae": "AE4 - Experimentar as danças do Brasil e do mundo, apreciando suas manifestações culturais, para ampliação da sensibilidade, imaginação e criatividade."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 01", "titulo": "As Ginásticas de academia e os modismos fitness", "conteudo": "Ginástica de academia; Modismos Fitness.", "objetivos": "Analisar as influências dos modismos fitness na mídia, na cultura e no comportamento. Reconhecer o papel na promoção da saúde física e mental.", "habilidades": "EM13LGG102, EM13LGG503, EM13LGG604, EM13CO18", "ae": "AE5 - Vivenciar as ginásticas de academia, analisando os modismos fitness e seus impactos sociais, econômicos e culturais para a saúde física e mental."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 02", "titulo": "Musculação na escola", "conteudo": "Ginástica de academia: Musculação.", "objetivos": "Vivenciar práticas adaptadas de musculação e analisar sua relação com a promoção da saúde e do bem-estar.", "habilidades": "EM13LGG102, EM13LGG503, EM13LGG604", "ae": "AE5 - Vivenciar as ginásticas de academia, analisando os modismos fitness e seus impactos sociais, econômicos e culturais para a saúde física e mental."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 03", "titulo": "Ginástica localizada", "conteudo": "Ginástica de academia: Ginástica localizada.", "objetivos": "Vivenciar práticas adaptadas de ginástica localizada e analisar sua relação com a saúde.", "habilidades": "EM13LGG102, EM13LGG503, EM13LGG604", "ae": "AE5 - Vivenciar as ginásticas de academia, analisando os modismos fitness e seus impactos sociais, econômicos e culturais para a saúde física e mental."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 04", "titulo": "Subindo um degrau", "conteudo": "Ginástica de academia: Step.", "objetivos": "Vivenciar práticas adaptadas de step e analisar sua relação com a promoção da saúde e do bem-estar.", "habilidades": "EM13LGG102, EM13LGG503, EM13LGG604", "ae": "AE5 - Vivenciar as ginásticas de academia, analisando os modismos fitness e seus impactos sociais, econômicos e culturais para a saúde física e mental."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 05", "titulo": "Famoso Crossfit", "conteudo": "Modismos Fitness: Crossfit.", "objetivos": "Vivenciar práticas adaptadas de crossfit e analisar sua relação com a promoção da saúde e do bem-estar.", "habilidades": "EM13LGG102, EM13LGG503, EM13LGG604", "ae": "AE5 - Vivenciar as ginásticas de academia, analisando os modismos fitness e seus impactos sociais, econômicos e culturais para a saúde física e mental."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 06", "titulo": "Programa Fitness: Zumba", "conteudo": "Modismos Fitness: Zumba.", "objetivos": "Vivenciar a Zumba e analisar como programas fitness com danças se relacionam com a saúde e o bem-estar.", "habilidades": "EM13LGG102, EM13LGG503, EM13LGG604", "ae": "AE5 - Vivenciar as ginásticas de academia, analisando os modismos fitness e seus impactos sociais, econômicos e culturais para a saúde física e mental."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 07", "titulo": "Dança da atualidade: Fitdance", "conteudo": "Modismos Fitness: Fitdance.", "objetivos": "Vivenciar o Fitdance e analisar sua relação com a promoção da saúde e do bem-estar.", "habilidades": "EM13LGG102, EM13LGG503, EM13LGG604", "ae": "AE5 - Vivenciar as ginásticas de academia, analisando os modismos fitness e seus impactos sociais, econômicos e culturais para a saúde física e mental."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 08", "titulo": "Personal trainer e aplicativos fitness: o futuro do treinamento físico", "conteudo": "Princípios do treinamento físico e desportivo; Personal trainer - formação e profissão; Aplicativos Fitness.", "objetivos": "Identificar os princípios do treinamento físico, reconhecer a profissão do personal trainer e analisar aplicativos fitness.", "habilidades": "EM13LGG101, EM13LGG103, EM13LGG701, EM13LGG703, EM13CO14", "ae": "AE6 - Praticar exercícios físicos, identificando os princípios do treinamento físico, a atuação do personal trainer e os aplicativos fitness para análise crítica de conteúdos midiáticos e digitais."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 09", "titulo": "Um olhar sobre o personal trainer", "conteudo": "Treinamento Funcional com Personal.", "objetivos": "Vivenciar práticas adaptadas do treinamento funcional e analisar as posturas associadas ao personal trainer.", "habilidades": "EM13LGG101, EM13LGG103, EM13LGG701, EM13LGG703", "ae": "AE6 - Praticar exercícios físicos, identificando os princípios do treinamento físico, a atuação do personal trainer e os aplicativos fitness para análise crítica de conteúdos midiáticos e digitais."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 10", "titulo": "Como começar?", "conteudo": "Anamnese; Parâmetros corporais.", "objetivos": "Aplicar anamnese e mensurar parâmetros corporais.", "habilidades": "EM13LGG101, EM13LGG103, EM13LGG701, EM13LGG703", "ae": "AE6 - Praticar exercícios físicos, identificando os princípios do treinamento físico, a atuação do personal trainer e os aplicativos fitness para análise crítica de conteúdos midiáticos e digitais."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 11", "titulo": "Planejando um exercício funcional", "conteudo": "O papel do personal.", "objetivos": "Vivenciar práticas adaptadas do treinamento funcional.", "habilidades": "EM13LGG101, EM13LGG103, EM13LGG701, EM13LGG703", "ae": "AE6 - Praticar exercícios físicos, identificando os princípios do treinamento físico, a atuação do personal trainer e os aplicativos fitness para análise crítica de conteúdos midiáticos e digitais."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 12", "titulo": "Experimentando um aplicativo Fitness: na busca do emagrecimento", "conteudo": "Aplicativo Fitness; Práticas voltadas ao emagrecimento.", "objetivos": "Vivenciar práticas propostas por aplicativo e discutir criticamente a relação com o personal trainer.", "habilidades": "EM13LGG101, EM13LGG103, EM13LGG701, EM13LGG703, EM13CO14", "ae": "AE6 - Praticar exercícios físicos, identificando os princípios do treinamento físico, a atuação do personal trainer e os aplicativos fitness para análise crítica de conteúdos midiáticos e digitais."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 13", "titulo": "Experimentando um aplicativo Fitness: na busca pela hipertrofia", "conteudo": "Aplicativo Fitness; Práticas voltadas à hipertrofia.", "objetivos": "Vivenciar práticas propostas por aplicativo com enfoque em hipertrofia e discutir criticamente.", "habilidades": "EM13LGG101, EM13LGG103, EM13LGG701, EM13LGG703, EM13CO14", "ae": "AE6 - Praticar exercícios físicos, identificando os princípios do treinamento físico, a atuação do personal trainer e os aplicativos fitness para análise crítica de conteúdos midiáticos e digitais."}, {"serie": "1º Ano", "bimestre": "3º Bimestre", "aula": "Aula 14", "titulo": "Experimentando um aplicativo Fitness: na busca pelo condicionamento físico", "conteudo": "Aplicativo Fitness; Práticas voltadas ao condicionamento físico.", "objetivos": "Vivenciar práticas propostas por aplicativo com enfoque em condicionamento físico e discutir criticamente.", "habilidades": "EM13LGG101, EM13LGG103, EM13LGG701, EM13LGG703, EM13CO14", "ae": "AE6 - Praticar exercícios físicos, identificando os princípios do treinamento físico, a atuação do personal trainer e os aplicativos fitness para análise crítica de conteúdos midiáticos e digitais."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 01", "titulo": "Luta olímpica (Wrestling)", "conteudo": "Origem e evolução da Luta Olímpica (Wrestling); Regras e estilos; Fair play.", "objetivos": "Conhecer o wrestling, suas regras e estilos. Compreender o significado do respeito na prática das lutas.", "habilidades": "EM13LGG202, EM13LGG303, EM13LGG501", "ae": "AE7 - Experimentar a luta olímpica, seus estilos e regras, compreendendo o respeito na prática das lutas."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 02", "titulo": "Relembrando jogos de oposição", "conteudo": "Jogos de oposição.", "objetivos": "Experimentar jogos de oposição que remetam ao Wrestling.", "habilidades": "EM13LGG202, EM13LGG303, EM13LGG501", "ae": "AE7 - Experimentar a luta olímpica, seus estilos e regras, compreendendo o respeito na prática das lutas."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 03", "titulo": "Educativos da luta olímpica", "conteudo": "Jogos de oposição e educativos.", "objetivos": "Experimentar atividades educativas da luta olímpica.", "habilidades": "EM13LGG202, EM13LGG303, EM13LGG501", "ae": "AE7 - Experimentar a luta olímpica, seus estilos e regras, compreendendo o respeito na prática das lutas."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 04", "titulo": "Fundamentos da luta olímpica", "conteudo": "Fundamentos da luta olímpica.", "objetivos": "Vivenciar os fundamentos da luta olímpica.", "habilidades": "EM13LGG202, EM13LGG303, EM13LGG501", "ae": "AE7 - Experimentar a luta olímpica, seus estilos e regras, compreendendo o respeito na prática das lutas."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 05", "titulo": "Luta simulada", "conteudo": "Prática simulada.", "objetivos": "Vivenciar os fundamentos da luta olímpica dentro de uma simulação de luta.", "habilidades": "EM13LGG202, EM13LGG303, EM13LGG501", "ae": "AE7 - Experimentar a luta olímpica, seus estilos e regras, compreendendo o respeito na prática das lutas."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 06", "titulo": "Discutindo e materializando", "conteudo": "Superação de preconceitos e estereótipos.", "objetivos": "Discutir questões que envolvem preconceitos e estereótipos da Luta Olímpica e produzir informativo.", "habilidades": "EM13LGG202, EM13LGG303, EM13LGG501", "ae": "AE7 - Experimentar a luta olímpica, seus estilos e regras, compreendendo o respeito na prática das lutas."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 07", "titulo": "Apresentando a luta olímpica", "conteudo": "Informativo.", "objetivos": "Demonstrar o informativo criado pelos estudantes.", "habilidades": "EM13LGG202, EM13LGG303, EM13LGG501", "ae": "AE7 - Experimentar a luta olímpica, seus estilos e regras, compreendendo o respeito na prática das lutas."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 08", "titulo": "Das práticas de aventura urbanas às da natureza", "conteudo": "Práticas corporais de Aventura Urbanas (BMX e Paintball) e na Natureza (Escalada, Rapel e Arvorismo).", "objetivos": "Identificar as práticas corporais de aventura urbanas e na natureza.", "habilidades": "EM13LGG501, EM13LGG301", "ae": "AE8 - Vivenciar práticas corporais de aventura urbana e na natureza, com consciência, segurança, ética e respeito nas interações sociais."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 09", "titulo": "BMX adaptado", "conteudo": "Prática corporal de aventura urbana: BMX.", "objetivos": "Vivenciar uma forma adaptada do BMX na escola.", "habilidades": "EM13LGG501, EM13LGG301", "ae": "AE8 - Vivenciar práticas corporais de aventura urbana e na natureza, com consciência, segurança, ética e respeito nas interações sociais."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 10", "titulo": "Paintball adaptado", "conteudo": "Prática corporal de aventura urbana: Paintball.", "objetivos": "Vivenciar uma forma adaptada do paintball na escola.", "habilidades": "EM13LGG501, EM13LGG301", "ae": "AE8 - Vivenciar práticas corporais de aventura urbana e na natureza, com consciência, segurança, ética e respeito nas interações sociais."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 11", "titulo": "Escalada adaptada", "conteudo": "Prática corporal de aventura na natureza: Escalada.", "objetivos": "Vivenciar uma forma adaptada da escalada na escola.", "habilidades": "EM13LGG501, EM13LGG301", "ae": "AE8 - Vivenciar práticas corporais de aventura urbana e na natureza, com consciência, segurança, ética e respeito nas interações sociais."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 12", "titulo": "Rapel adaptado", "conteudo": "Prática corporal de aventura na natureza: Rapel.", "objetivos": "Vivenciar uma forma adaptada do rapel na escola.", "habilidades": "EM13LGG501, EM13LGG301", "ae": "AE8 - Vivenciar práticas corporais de aventura urbana e na natureza, com consciência, segurança, ética e respeito nas interações sociais."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 13", "titulo": "Adaptando o Arvorismo", "conteudo": "Prática corporal de aventura na natureza: Arvorismo.", "objetivos": "Aplicar de forma adaptada a prática do arvorismo na escola.", "habilidades": "EM13LGG501, EM13LGG301", "ae": "AE8 - Vivenciar práticas corporais de aventura urbana e na natureza, com consciência, segurança, ética e respeito nas interações sociais."}, {"serie": "1º Ano", "bimestre": "4º Bimestre", "aula": "Aula 14", "titulo": "Arvorismo adaptado: Vivência", "conteudo": "Prática corporal de aventura na natureza: Arvorismo.", "objetivos": "Vivenciar uma forma adaptada do arvorismo na escola.", "habilidades": "EM13LGG501, EM13LGG301", "ae": "AE8 - Vivenciar práticas corporais de aventura urbana e na natureza, com consciência, segurança, ética e respeito nas interações sociais."}, {"serie": "2º Ano", "bimestre": "1º Bimestre", "aula": "Aula 01", "titulo": "Esporte de Rede/quadra dividida: Tênis de mesa e Tênis de campo", "conteudo": "Apresentação dos esportes de rede/quadra dividida. Diferenças, fundamentos e regras.", "objetivos": "Identificar diferenças e semelhanças entre tênis de mesa e de campo. Analisar preconceitos e estereótipos.", "habilidades": "EM13LGG301, EM13LGG502", "ae": "AE1 - Praticar o tênis de mesa e o tênis de campo, identificando suas características, semelhanças e diferenças, para refletir sobre os estereótipos e as relações de poder presentes nessas práticas."}, {"serie": "2º Ano", "bimestre": "1º Bimestre", "aula": "Aula 02", "titulo": "Fundamentos do Tênis de Mesa", "conteudo": "Postura, saque, recepção, golpes básicos e tipos de empunhadura.", "objetivos": "Praticar os fundamentos do tênis de mesa de maneira mais técnica e aprofundada.", "habilidades": "EM13LGG301, EM13LGG502", "ae": "AE1 - Praticar o tênis de mesa e o tênis de campo, identificando suas características, semelhanças e diferenças, para refletir sobre os estereótipos e as relações de poder presentes nessas práticas."}, {"serie": "2º Ano", "bimestre": "1º Bimestre", "aula": "Aula 03", "titulo": "Arbitragem no Tênis de Mesa", "conteudo": "Regras. Arbitragem.", "objetivos": "Aplicar as regras e experimentar o papel de árbitro além do papel de jogador.", "habilidades": "EM13LGG301, EM13LGG502", "ae": "AE1 - Praticar o tênis de mesa e o tênis de campo, identificando suas características, semelhanças e diferenças, para refletir sobre os estereótipos e as relações de poder presentes nessas práticas."}, {"serie": "2º Ano", "bimestre": "1º Bimestre", "aula": "Aula 04", "titulo": "Tênis de mesa ou Pingue-Pongue?", "conteudo": "Prática do Tênis de Mesa. Diferenças com o Pingue-Pongue.", "objetivos": "Identificar a diferença entre pingue-pongue e tênis de mesa. Vivenciar jogos individuais e em duplas.", "habilidades": "EM13LGG301, EM13LGG502", "ae": "AE1 - Praticar o tênis de mesa e o tênis de campo, identificando suas características, semelhanças e diferenças, para refletir sobre os estereótipos e as relações de poder presentes nessas práticas."}, {"serie": "2º Ano", "bimestre": "1º Bimestre", "aula": "Aula 05", "titulo": "Fundamentos do Tênis de Campo", "conteudo": "Postura, saque, recepção, golpes básicos e tipos de empunhadura.", "objetivos": "Praticar os fundamentos do tênis de campo de maneira mais técnica e aprofundada.", "habilidades": "EM13LGG301, EM13LGG502", "ae": "AE1 - Praticar o tênis de mesa e o tênis de campo, identificando suas características, semelhanças e diferenças, para refletir sobre os estereótipos e as relações de poder presentes nessas práticas."}, {"serie": "2º Ano", "bimestre": "1º Bimestre", "aula": "Aula 06", "titulo": "Arbitragem no Tênis de Campo", "conteudo": "Regras. Arbitragem.", "objetivos": "Aplicar as regras e experimentar o papel de árbitro além do papel de jogador.", "habilidades": "EM13LGG301, EM13LGG502", "ae": "AE1 - Praticar o tênis de mesa e o tênis de campo, identificando suas características, semelhanças e diferenças, para refletir sobre os estereótipos e as relações de poder presentes nessas práticas."}, {"serie": "2º Ano", "bimestre": "1º Bimestre", "aula": "Aula 07", "titulo": "Tênis de Campo adaptado", "conteudo": "Jogo de tênis de maneira adaptada para o espaço escolar.", "objetivos": "Vivenciar um jogo de tênis com regras, espaços e materiais adaptados.", "habilidades": "EM13LGG301, EM13LGG502", "ae": "AE1 - Praticar o tênis de mesa e o tênis de campo, identificando suas características, semelhanças e diferenças, para refletir sobre os estereótipos e as relações de poder presentes nessas práticas."}, {"serie": "2º Ano", "bimestre": "2º Bimestre", "aula": "Aula 01", "titulo": "Identificando Danças do Brasil e do Mundo", "conteudo": "História e origem do Dabke, Fandango caiçara, Dança Circular, Carimbó e Flash Mob.", "objetivos": "Identificar a diversidade das manifestações artísticas e apreciar danças do Brasil e do mundo.", "habilidades": "EM13LGG203, EM13LGG601, EM13LGG602, EM13CO22", "ae": "AE2 - Vivenciar as danças do Brasil e do mundo, valorizando suas diversidades, para reflexão sobre as diferentes manifestações culturais."}, {"serie": "2º Ano", "bimestre": "2º Bimestre", "aula": "Aula 02", "titulo": "Danças circulares: primeiro contato", "conteudo": "Danças circulares: Ritmo, musicalidade e diversidade cultural.", "objetivos": "Reconhecer as danças circulares como manifestações culturais presentes em diversas partes do mundo.", "habilidades": "EM13LGG203, EM13LGG601, EM13LGG602", "ae": "AE2 - Vivenciar as danças do Brasil e do mundo, valorizando suas diversidades, para reflexão sobre as diferentes manifestações culturais."}, {"serie": "2º Ano", "bimestre": "2º Bimestre", "aula": "Aula 03", "titulo": "A prática das danças circulares", "conteudo": "Formação do círculo e passos básicos.", "objetivos": "Vivenciar diversas danças circulares, com criatividade, sensibilidade e imaginação.", "habilidades": "EM13LGG203, EM13LGG601, EM13LGG602", "ae": "AE2 - Vivenciar as danças do Brasil e do mundo, valorizando suas diversidades, para reflexão sobre as diferentes manifestações culturais."}, {"serie": "2º Ano", "bimestre": "2º Bimestre", "aula": "Aula 04", "titulo": "Explorando o Carimbó", "conteudo": "Carimbó: Ritmo, musicalidade e passos básicos.", "objetivos": "Experimentar o carimbó como patrimônio artístico e cultural brasileiro.", "habilidades": "EM13LGG203, EM13LGG601, EM13LGG602", "ae": "AE2 - Vivenciar as danças do Brasil e do mundo, valorizando suas diversidades, para reflexão sobre as diferentes manifestações culturais."}, {"serie": "2º Ano", "bimestre": "2º Bimestre", "aula": "Aula 05", "titulo": "Fandango caiçara", "conteudo": "Fandango caiçara: Ritmo, musicalidade, formação e passos básicos.", "objetivos": "Refletir sobre as relações culturais e experimentar o Fandango caiçara.", "habilidades": "EM13LGG203, EM13LGG601, EM13LGG602", "ae": "AE2 - Vivenciar as danças do Brasil e do mundo, valorizando suas diversidades, para reflexão sobre as diferentes manifestações culturais."}, {"serie": "2º Ano", "bimestre": "2º Bimestre", "aula": "Aula 06", "titulo": "Roda de Dabke", "conteudo": "Dabke: Ritmo, musicalidade, formação e passos na roda.", "objetivos": "Reconhecer e experimentar uma roda de dabke como manifestação cultural do Oriente Médio.", "habilidades": "EM13LGG203, EM13LGG601, EM13LGG602", "ae": "AE2 - Vivenciar as danças do Brasil e do mundo, valorizando suas diversidades, para reflexão sobre as diferentes manifestações culturais."}, {"serie": "2º Ano", "bimestre": "2º Bimestre", "aula": "Aula 07", "titulo": "Flash mob cultural", "conteudo": "Culminância com um pequeno flash mob inspirado nas danças estudadas.", "objetivos": "Fruir e apreciar esteticamente manifestações corporais globais e locais.", "habilidades": "EM13LGG203, EM13LGG601, EM13LGG602", "ae": "AE2 - Vivenciar as danças do Brasil e do mundo, valorizando suas diversidades, para reflexão sobre as diferentes manifestações culturais."}, {"serie": "2º Ano", "bimestre": "3º Bimestre", "aula": "Aula 01", "titulo": "DCNT - Doenças crônicas não transmissíveis", "conteudo": "DCNT; Exercícios físicos e qualidade de vida; Parâmetros corporais; TCB e GCD.", "objetivos": "Identificar as DCNT, discutir relações da inatividade física e analisar parâmetros corporais.", "habilidades": "EM13LGG503, EM13LGG701, EM13LGG703", "ae": "AE3 - Vivenciar práticas corporais gamificadas voltadas à promoção da saúde, identificando as doenças crônicas não transmissíveis, os efeitos da inatividade física e os parâmetros corporais."}, {"serie": "2º Ano", "bimestre": "3º Bimestre", "aula": "Aula 02", "titulo": "Coordenadas da Saúde", "conteudo": "Jogo Coordenadas da Saúde.", "objetivos": "Vivenciar práticas corporais como forma de autoconhecimento e autocuidado com a saúde.", "habilidades": "EM13LGG503, EM13LGG701, EM13LGG703", "ae": "AE3 - Vivenciar práticas corporais gamificadas voltadas à promoção da saúde, identificando as doenças crônicas não transmissíveis, os efeitos da inatividade física e os parâmetros corporais."}, {"serie": "2º Ano", "bimestre": "3º Bimestre", "aula": "Aula 03", "titulo": "Planejando uma vida saudável", "conteudo": "IPAQ; Planejamento de atividade física diária.", "objetivos": "Analisar os dados do IPAQ e planejar fluxo de atividades físicas para prevenir DCNT.", "habilidades": "EM13LGG503, EM13LGG701, EM13LGG703", "ae": "AE3 - Vivenciar práticas corporais gamificadas voltadas à promoção da saúde, identificando as doenças crônicas não transmissíveis, os efeitos da inatividade física e os parâmetros corporais."}, {"serie": "2º Ano", "bimestre": "3º Bimestre", "aula": "Aula 04", "titulo": "Gamificando", "conteudo": "Gamificação; Planejamento das regras.", "objetivos": "Criar as regras para gamificar a atividade física individual.", "habilidades": "EM13LGG503, EM13LGG701, EM13LGG703", "ae": "AE3 - Vivenciar práticas corporais gamificadas voltadas à promoção da saúde, identificando as doenças crônicas não transmissíveis, os efeitos da inatividade física e os parâmetros corporais."}, {"serie": "2º Ano", "bimestre": "3º Bimestre", "aula": "Aula 05", "titulo": "Jogo da saúde", "conteudo": "Jogo para saúde.", "objetivos": "Vivenciar o jogo para saúde.", "habilidades": "EM13LGG503, EM13LGG701, EM13LGG703", "ae": "AE3 - Vivenciar práticas corporais gamificadas voltadas à promoção da saúde, identificando as doenças crônicas não transmissíveis, os efeitos da inatividade física e os parâmetros corporais."}, {"serie": "2º Ano", "bimestre": "3º Bimestre", "aula": "Aula 06", "titulo": "Movimento da saúde", "conteudo": "Atividade física para saúde.", "objetivos": "Vivenciar atividades físicas para saúde.", "habilidades": "EM13LGG503, EM13LGG701, EM13LGG703", "ae": "AE3 - Vivenciar práticas corporais gamificadas voltadas à promoção da saúde, identificando as doenças crônicas não transmissíveis, os efeitos da inatividade física e os parâmetros corporais."}, {"serie": "2º Ano", "bimestre": "3º Bimestre", "aula": "Aula 07", "titulo": "Exercício da saúde", "conteudo": "Exercício físico para saúde.", "objetivos": "Vivenciar exercícios físicos para saúde.", "habilidades": "EM13LGG503, EM13LGG701, EM13LGG703", "ae": "AE3 - Vivenciar práticas corporais gamificadas voltadas à promoção da saúde, identificando as doenças crônicas não transmissíveis, os efeitos da inatividade física e os parâmetros corporais."}, {"serie": "2º Ano", "bimestre": "4º Bimestre", "aula": "Aula 01", "titulo": "Jogos Cooperativos", "conteudo": "Conceito, valores (ajuda, respeito, empatia, confiança) e diferenças para jogos competitivos.", "objetivos": "Compreender o conceito e valorizar os jogos cooperativos como práticas de solidariedade e empatia.", "habilidades": "EM13LGG305, EM13LGG503", "ae": "AE4 - Praticar os jogos cooperativos, reconhecendo seus conceitos e valores."}, {"serie": "2º Ano", "bimestre": "4º Bimestre", "aula": "Aula 02", "titulo": "Jogos de confiança", "conteudo": "Jogos cooperativos baseados na confiança.", "objetivos": "Praticar confiança e empatia por meio de jogos em duplas e pequenos grupos.", "habilidades": "EM13LGG305, EM13LGG503", "ae": "AE4 - Praticar os jogos cooperativos, reconhecendo seus conceitos e valores."}, {"serie": "2º Ano", "bimestre": "4º Bimestre", "aula": "Aula 03", "titulo": "Jogos de comunicação e sintonia", "conteudo": "Jogos cooperativos baseados na comunicação.", "objetivos": "Praticar a escuta, o diálogo e a sincronia nas ações coletivas.", "habilidades": "EM13LGG305, EM13LGG503", "ae": "AE4 - Praticar os jogos cooperativos, reconhecendo seus conceitos e valores."}, {"serie": "2º Ano", "bimestre": "4º Bimestre", "aula": "Aula 04", "titulo": "Jogos de superação coletiva", "conteudo": "Jogos cooperativos em que o sucesso depende do esforço coletivo.", "objetivos": "Vivenciar desafios em que todos precisam se ajudar para atingir o objetivo comum.", "habilidades": "EM13LGG305, EM13LGG503", "ae": "AE4 - Praticar os jogos cooperativos, reconhecendo seus conceitos e valores."}, {"serie": "2º Ano", "bimestre": "4º Bimestre", "aula": "Aula 05", "titulo": "Desafio cooperativo com pontuação coletiva", "conteudo": "Competição e cooperação em equilíbrio.", "objetivos": "Compreender que competição e cooperação podem coexistir de forma equilibrada.", "habilidades": "EM13LGG305, EM13LGG503", "ae": "AE4 - Praticar os jogos cooperativos, reconhecendo seus conceitos e valores."}, {"serie": "2º Ano", "bimestre": "4º Bimestre", "aula": "Aula 06", "titulo": "Recriando jogos competitivos de modo cooperativo", "conteudo": "Recriação de jogos competitivos.", "objetivos": "Transformar jogos competitivos em cooperativos, desenvolvendo criatividade e protagonismo.", "habilidades": "EM13LGG305, EM13LGG503", "ae": "AE4 - Praticar os jogos cooperativos, reconhecendo seus conceitos e valores."}, {"serie": "2º Ano", "bimestre": "4º Bimestre", "aula": "Aula 07", "titulo": "Cooperar é transformar", "conteudo": "Atividade de sistematização das aulas sobre jogos cooperativos.", "objetivos": "Reconhecer as aprendizagens e valores vivenciados ao longo das práticas cooperativas.", "habilidades": "EM13LGG305, EM13LGG503", "ae": "AE4 - Praticar os jogos cooperativos, reconhecendo seus conceitos e valores."}, {"serie": "3º Ano", "bimestre": "1º Bimestre", "aula": "Aula 01", "titulo": "Modalidades Esportivas Pouco Praticadas no Brasil", "conteudo": "Punhobol, Kin-Ball, Tchoukball e Ultimate Frisbee.", "objetivos": "Identificar modalidades pouco praticadas no Brasil, suas origens, regras e características.", "habilidades": "EM13LGG305, EM13LGG401, EM13LGG403", "ae": "AE1 - Experimentar modalidades pouco praticadas no Brasil, explorando suas principais características, de modo a ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "1º Bimestre", "aula": "Aula 02", "titulo": "Aprendendo a jogar Punhobol e/ou Kin-ball", "conteudo": "Regras e possíveis adaptações do Punhobol e/ou Kin-ball.", "objetivos": "Conhecer e analisar as regras e adaptar a prática ao espaço escolar.", "habilidades": "EM13LGG305, EM13LGG401, EM13LGG403", "ae": "AE1 - Experimentar modalidades pouco praticadas no Brasil, explorando suas principais características, de modo a ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "1º Bimestre", "aula": "Aula 03", "titulo": "Partida de Punhobol e/ou Kin-ball", "conteudo": "Prática do Punhobol e/ou Kin-ball.", "objetivos": "Experimentar o Punhobol e/ou Kin-ball enfrentando desafios de espaço e material de forma criativa.", "habilidades": "EM13LGG305, EM13LGG401, EM13LGG403", "ae": "AE1 - Experimentar modalidades pouco praticadas no Brasil, explorando suas principais características, de modo a ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "1º Bimestre", "aula": "Aula 04", "titulo": "Aprendendo a jogar Tchoukball", "conteudo": "Regras e possíveis adaptações do Tchoukball.", "objetivos": "Conhecer e analisar as regras do Tchoukball e adaptar a prática.", "habilidades": "EM13LGG305, EM13LGG401, EM13LGG403", "ae": "AE1 - Experimentar modalidades pouco praticadas no Brasil, explorando suas principais características, de modo a ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "1º Bimestre", "aula": "Aula 05", "titulo": "Partida de Tchoukball", "conteudo": "Prática do Tchoukball.", "objetivos": "Experimentar o Tchoukball enfrentando os desafios da falta de espaço e material adequado.", "habilidades": "EM13LGG305, EM13LGG401, EM13LGG403", "ae": "AE1 - Experimentar modalidades pouco praticadas no Brasil, explorando suas principais características, de modo a ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "1º Bimestre", "aula": "Aula 06", "titulo": "Aprendendo a jogar Ultimate Frisbee", "conteudo": "Regras e possíveis adaptações do Ultimate Frisbee.", "objetivos": "Conhecer e analisar as regras do Ultimate Frisbee e adaptar a prática.", "habilidades": "EM13LGG305, EM13LGG401, EM13LGG403", "ae": "AE1 - Experimentar modalidades pouco praticadas no Brasil, explorando suas principais características, de modo a ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "1º Bimestre", "aula": "Aula 07", "titulo": "Partida de Ultimate Frisbee", "conteudo": "Prática do Ultimate Frisbee.", "objetivos": "Vivenciar o Ultimate Frisbee de maneira crítica, criativa, solidária e ética.", "habilidades": "EM13LGG305, EM13LGG401, EM13LGG403", "ae": "AE1 - Experimentar modalidades pouco praticadas no Brasil, explorando suas principais características, de modo a ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "2º Bimestre", "aula": "Aula 01", "titulo": "Esportes de quadra de areia", "conteudo": "Origem e características do Vôlei de praia, Futevôlei, Beach tennis e Frescobol.", "objetivos": "Identificar os esportes de quadra de areia e analisar criticamente preconceitos e estereótipos.", "habilidades": "EM13LGG301, EM13LGG502, EM13LGG704", "ae": "AE2 - Praticar esportes de quadra de areia, adaptando regras, espaços e materiais, a fim de ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "2º Bimestre", "aula": "Aula 02", "titulo": "Vôlei de praia adaptado", "conteudo": "Regras, possíveis adaptações e prática do Vôlei de praia.", "objetivos": "Analisar as regras do Vôlei de praia, adaptando a prática ao ambiente escolar.", "habilidades": "EM13LGG301, EM13LGG502, EM13LGG704", "ae": "AE2 - Praticar esportes de quadra de areia, adaptando regras, espaços e materiais, a fim de ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "2º Bimestre", "aula": "Aula 03", "titulo": "Futevôlei: primeiro contato", "conteudo": "Regras e possíveis adaptações do Futevôlei.", "objetivos": "Analisar as regras do Futevôlei, adaptando as formas de experimentar essa prática.", "habilidades": "EM13LGG301, EM13LGG502, EM13LGG704", "ae": "AE2 - Praticar esportes de quadra de areia, adaptando regras, espaços e materiais, a fim de ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "2º Bimestre", "aula": "Aula 04", "titulo": "Futevôlei: vivência", "conteudo": "Prática de Futevôlei.", "objetivos": "Praticar o Futevôlei em diferentes espaços e com recursos distintos.", "habilidades": "EM13LGG301, EM13LGG502, EM13LGG704", "ae": "AE2 - Praticar esportes de quadra de areia, adaptando regras, espaços e materiais, a fim de ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "2º Bimestre", "aula": "Aula 05", "titulo": "Beach tennis adaptado", "conteudo": "Regras, possíveis adaptações e prática do Beach tennis.", "objetivos": "Analisar as regras do Beach tennis, adaptando a prática ao ambiente escolar.", "habilidades": "EM13LGG301, EM13LGG502, EM13LGG704", "ae": "AE2 - Praticar esportes de quadra de areia, adaptando regras, espaços e materiais, a fim de ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "2º Bimestre", "aula": "Aula 06", "titulo": "Frescobol: primeiro contato", "conteudo": "Regras e possíveis adaptações do Frescobol.", "objetivos": "Analisar as regras do Frescobol, adaptando as formas de experimentar essa prática.", "habilidades": "EM13LGG301, EM13LGG502, EM13LGG704", "ae": "AE2 - Praticar esportes de quadra de areia, adaptando regras, espaços e materiais, a fim de ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "2º Bimestre", "aula": "Aula 07", "titulo": "Frescobol: vivência", "conteudo": "Prática de Frescobol.", "objetivos": "Praticar o Frescobol em diferentes espaços e com recursos distintos.", "habilidades": "EM13LGG301, EM13LGG502, EM13LGG704", "ae": "AE2 - Praticar esportes de quadra de areia, adaptando regras, espaços e materiais, a fim de ampliar a cultura corporal de movimento."}, {"serie": "3º Ano", "bimestre": "3º Bimestre", "aula": "Aula 01", "titulo": "GPT - Ginástica Para Todos", "conteudo": "História, valores fundamentais da GPT, diferenças da ginástica competitiva e Gymnaestrada.", "objetivos": "Compreender o conceito, princípios e proposta inclusiva da GPT.", "habilidades": "EM13LGG503, EM13LGG602, EM13LGG604", "ae": "AE3 - Vivenciar a Ginástica para Todos, valorizando sua proposta inclusiva e de participação."}, {"serie": "3º Ano", "bimestre": "3º Bimestre", "aula": "Aula 02", "titulo": "Movimentos básicos da GPT", "conteudo": "Giros, saltos, equilíbrios, deslocamentos e movimentos no solo.", "objetivos": "Experimentar movimentos básicos da ginástica de forma criativa.", "habilidades": "EM13LGG503, EM13LGG602, EM13LGG604", "ae": "AE3 - Vivenciar a Ginástica para Todos, valorizando sua proposta inclusiva e de participação."}, {"serie": "3º Ano", "bimestre": "3º Bimestre", "aula": "Aula 03", "titulo": "Dinâmica de movimento com música", "conteudo": "Criação de movimentos a partir de temas.", "objetivos": "Praticar cooperação e respeito às diferenças por meio de movimentos temáticos.", "habilidades": "EM13LGG503, EM13LGG602, EM13LGG604", "ae": "AE3 - Vivenciar a Ginástica para Todos, valorizando sua proposta inclusiva e de participação."}, {"serie": "3º Ano", "bimestre": "3º Bimestre", "aula": "Aula 04", "titulo": "Integração com elementos culturais", "conteudo": "Exploração dos ritmos brasileiros ou de outras culturas (dança + ginástica).", "objetivos": "Valorizar a diversidade cultural e a expressão corporal.", "habilidades": "EM13LGG503, EM13LGG602, EM13LGG604", "ae": "AE3 - Vivenciar a Ginástica para Todos, valorizando sua proposta inclusiva e de participação."}, {"serie": "3º Ano", "bimestre": "3º Bimestre", "aula": "Aula 05", "titulo": "Criação em grupo", "conteudo": "Pequenas sequências de movimentos (com ou sem música).", "objetivos": "Criar uma pequena composição coletiva de GPT.", "habilidades": "EM13LGG503, EM13LGG602, EM13LGG604", "ae": "AE3 - Vivenciar a Ginástica para Todos, valorizando sua proposta inclusiva e de participação."}, {"serie": "3º Ano", "bimestre": "3º Bimestre", "aula": "Aula 06", "titulo": "Ensaio Geral", "conteudo": "Ensaio da criação em grupo.", "objetivos": "Praticar uma composição coletiva de GPT por meio de ensaio.", "habilidades": "EM13LGG503, EM13LGG602, EM13LGG604", "ae": "AE3 - Vivenciar a Ginástica para Todos, valorizando sua proposta inclusiva e de participação."}, {"serie": "3º Ano", "bimestre": "3º Bimestre", "aula": "Aula 07", "titulo": "Mini festival de GPT", "conteudo": "Apresentação coletiva.", "objetivos": "Demonstrar uma composição coletiva de GPT e validar aprendizagens.", "habilidades": "EM13LGG503, EM13LGG602, EM13LGG604", "ae": "AE3 - Vivenciar a Ginástica para Todos, valorizando sua proposta inclusiva e de participação."}, {"serie": "3º Ano", "bimestre": "4º Bimestre", "aula": "Aula 01", "titulo": "Swordplay - uma luta do mundo ou entretenimento?", "conteudo": "Origem, materiais para confecção, regras, adaptações e relação com lutas do mundo.", "objetivos": "Identificar o Swordplay, suas regras e possibilidades de adaptação para a escola.", "habilidades": "EM13LGG102, EM13LGG202, EM13LGG401, EM13LGG403", "ae": "AE4 - Experimentar o Swordplay como prática da cultura corporal, valorizando o respeito, suas regras, implementos e adaptações ao contexto escolar."}, {"serie": "3º Ano", "bimestre": "4º Bimestre", "aula": "Aula 02", "titulo": "Confeccionando seus implementos", "conteudo": "Confecção dos implementos.", "objetivos": "Criar os implementos do Swordplay.", "habilidades": "EM13LGG102, EM13LGG202, EM13LGG401, EM13LGG403", "ae": "AE4 - Experimentar o Swordplay como prática da cultura corporal, valorizando o respeito, suas regras, implementos e adaptações ao contexto escolar."}, {"serie": "3º Ano", "bimestre": "4º Bimestre", "aula": "Aula 03", "titulo": "Se familiarizando com suas próprias criações", "conteudo": "Adequações do gesto motor e golpes básicos.", "objetivos": "Vivenciar e criar golpes com os implementos criados.", "habilidades": "EM13LGG102, EM13LGG202, EM13LGG401, EM13LGG403", "ae": "AE4 - Experimentar o Swordplay como prática da cultura corporal, valorizando o respeito, suas regras, implementos e adaptações ao contexto escolar."}, {"serie": "3º Ano", "bimestre": "4º Bimestre", "aula": "Aula 04", "titulo": "Regras na prática", "conteudo": "Estudo das regras na prática.", "objetivos": "Experimentar o Swordplay aprendendo as regras.", "habilidades": "EM13LGG102, EM13LGG202, EM13LGG401, EM13LGG403", "ae": "AE4 - Experimentar o Swordplay como prática da cultura corporal, valorizando o respeito, suas regras, implementos e adaptações ao contexto escolar."}, {"serie": "3º Ano", "bimestre": "4º Bimestre", "aula": "Aula 05", "titulo": "Combate 1x1", "conteudo": "Combates individuais.", "objetivos": "Experimentar lutas individuais.", "habilidades": "EM13LGG102, EM13LGG202, EM13LGG401, EM13LGG403", "ae": "AE4 - Experimentar o Swordplay como prática da cultura corporal, valorizando o respeito, suas regras, implementos e adaptações ao contexto escolar."}, {"serie": "3º Ano", "bimestre": "4º Bimestre", "aula": "Aula 06", "titulo": "Ampliando a escala da batalha", "conteudo": "Combates coletivos.", "objetivos": "Experimentar um confronto coletivo.", "habilidades": "EM13LGG102, EM13LGG202, EM13LGG401, EM13LGG403", "ae": "AE4 - Experimentar o Swordplay como prática da cultura corporal, valorizando o respeito, suas regras, implementos e adaptações ao contexto escolar."}, {"serie": "3º Ano", "bimestre": "4º Bimestre", "aula": "Aula 07", "titulo": "Hora do torneio", "conteudo": "Mini competição de Swordplay.", "objetivos": "Criar, estabelecer regras e vivenciar uma mini competição de Swordplay.", "habilidades": "EM13LGG102, EM13LGG202, EM13LGG401, EM13LGG403", "ae": "AE4 - Experimentar o Swordplay como prática da cultura corporal, valorizando o respeito, suas regras, implementos e adaptações ao contexto escolar."}]}];
+
+  function getDB() {
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    localStorage.setItem(DB_KEY, JSON.stringify(DEFAULT_GUIAS));
+    return JSON.parse(JSON.stringify(DEFAULT_GUIAS));
+  }
+
+  function saveDB(db) {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // Alternar para viewCurriculo
+  const btnAbrir = document.getElementById("btnAbrirCurriculo");
+  const bcVoltar = document.getElementById("bcCurriculoVoltar");
+  function showCurriculoView() {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    const vc = document.getElementById("viewCurriculo");
+    if (vc) vc.classList.add("active");
+    renderDB();
+  }
+  if (btnAbrir) btnAbrir.addEventListener("click", showCurriculoView);
+  if (bcVoltar) bcVoltar.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    const va = document.getElementById("viewAnos");
+    if (va) va.classList.add("active");
+  });
+
+  function renderDB() {
+    const db = getDB();
+    const grid = document.getElementById("dbGuiasGrid");
+    const selGuia = document.getElementById("dbFiltroGuia");
+    const mSelGuia = document.getElementById("mFiltroGuia");
+
+    if (selGuia) {
+      const prev = selGuia.value;
+      selGuia.innerHTML = '<option value="">Todos</option>' + db.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.materia)} — ${escapeHtml(g.etapa)} (${escapeHtml(g.ano)})</option>`).join("");
+      selGuia.value = prev;
+    }
+    if (mSelGuia) {
+      const prev = mSelGuia.value;
+      mSelGuia.innerHTML = '<option value="">Todas</option>' + db.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.materia)} — ${escapeHtml(g.etapa)} (${escapeHtml(g.ano)})</option>`).join("");
+      mSelGuia.value = prev;
+    }
+
+    if (grid) {
+      grid.innerHTML = db.map(g => `
+        <div class="db-card">
+          <h4>${escapeHtml(g.materia)}</h4>
+          <div class="db-meta">${escapeHtml(g.etapa)} • ${escapeHtml(g.ano)} • <strong>${(g.aulas||[]).length}</strong> aulas</div>
+          <div class="db-meta" style="font-size:11px;">Arquivo: ${escapeHtml(g.arquivo || "Importado")}</div>
+          <div class="db-actions">
+            <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="window.__filtrarPorGuia('${escapeHtml(g.id)}')">Ver aulas</button>
+            <button class="btn btn-outline" style="padding:4px 10px;font-size:12px;color:#b91c1c;border-color:#fecaca;" onclick="window.__excluirGuia('${escapeHtml(g.id)}')">Excluir</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    renderTabelaResultados();
+  }
+
+  window.__filtrarPorGuia = function(id) {
+    const s = document.getElementById("dbFiltroGuia");
+    if (s) s.value = id;
+    renderTabelaResultados();
+  };
+
+  window.__excluirGuia = function(id) {
+    if (!confirm("Remover este guia do banco de dados local?")) return;
+    const db = getDB().filter(g => g.id !== id);
+    saveDB(db);
+    renderDB();
+  };
+
+  function filtrarAulas(guiaId, serie, bim, texto) {
+    const db = getDB();
+    const q = (texto || "").trim().toLowerCase();
+    const list = [];
+    db.forEach(g => {
+      if (guiaId && g.id !== guiaId) return;
+      (g.aulas || []).forEach(a => {
+        if (serie && a.serie !== serie) return;
+        if (bim && a.bimestre !== bim) return;
+        if (q) {
+          const hay = (a.titulo + " " + a.conteudo + " " + a.objetivos + " " + a.habilidades + " " + a.ae).toLowerCase();
+          if (!hay.includes(q)) return;
+        }
+        list.push({...a, materia: g.materia, etapa: g.etapa, ano: g.ano});
+      });
+    });
+    return list;
+  }
+
+  function renderTabelaResultados() {
+    const box = document.getElementById("dbResultadosTabela");
+    if (!box) return;
+    const rows = filtrarAulas(
+      document.getElementById("dbFiltroGuia")?.value || "",
+      document.getElementById("dbFiltroSerie")?.value || "",
+      document.getElementById("dbFiltroBim")?.value || "",
+      document.getElementById("dbFiltroTexto")?.value || ""
+    );
+    if (rows.length === 0) {
+      box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">Nenhuma aula encontrada com esses filtros.</div>';
+      return;
+    }
+    box.innerHTML = `
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr style="background:#f1f5f9;text-align:left;border-bottom:1px solid var(--border);">
+            <th style="padding:8px 10px;">Disciplina / Série</th>
+            <th style="padding:8px 10px;">Bim / Aula</th>
+            <th style="padding:8px 10px;">Título & Conteúdo</th>
+            <th style="padding:8px 10px;">Habilidades</th>
+            <th style="padding:8px 10px;">Aprendizagem Essencial</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.slice(0, 150).map(r => `
+            <tr style="border-bottom:1px solid #f1f5f9;vertical-align:top;">
+              <td style="padding:8px 10px;white-space:nowrap;"><strong>${escapeHtml(r.materia)}</strong><br><span style="color:var(--muted);">${escapeHtml(r.serie)}</span></td>
+              <td style="padding:8px 10px;white-space:nowrap;">${escapeHtml(r.bimestre)}<br><strong>${escapeHtml(r.aula)}</strong></td>
+              <td style="padding:8px 10px;min-width:220px;"><strong>${escapeHtml(r.titulo)}</strong><br><span style="color:#475569;">${escapeHtml(r.conteudo)}</span></td>
+              <td style="padding:8px 10px;max-width:160px;font-weight:600;color:var(--brand-dark);">${escapeHtml(r.habilidades)}</td>
+              <td style="padding:8px 10px;min-width:180px;color:#475569;">${escapeHtml(r.ae)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+      ${rows.length > 150 ? '<div style="padding:8px 12px;font-size:11px;color:var(--muted);">Mostrando os primeiros 150 resultados. Refine a busca.</div>' : ''}
+    `;
+  }
+
+  ["dbFiltroGuia","dbFiltroSerie","dbFiltroBim","dbFiltroTexto"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", renderTabelaResultados);
+    if (el) el.addEventListener("change", renderTabelaResultados);
+  });
+
+  // Exportar / Restaurar Backup JSON
+  document.getElementById("btnExportarDB")?.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(getDB(), null, 2)], {type: "application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "banco_curriculo_priorizado.json";
+    a.click();
+  });
+  document.getElementById("btnImportarDB")?.addEventListener("click", () => document.getElementById("inputRestoreDB")?.click());
+  document.getElementById("inputRestoreDB")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (Array.isArray(data)) {
+          saveDB(data);
+          renderDB();
+          alert("Banco de dados restaurado com sucesso!");
+        }
+      } catch (err) { alert("Arquivo JSON inválido."); }
+    };
+    reader.readAsText(file);
+  });
+
+  // Importar novo PDF usando pdf.js já carregado na página
+  document.getElementById("btnProcessarPdfGuia")?.addEventListener("click", async () => {
+    const file = document.getElementById("impPdfFile")?.files?.[0];
+    const status = document.getElementById("impStatus");
+    if (!file) { status.textContent = "Selecione um arquivo PDF primeiro."; return; }
+    const materia = (document.getElementById("impMateria")?.value || "").trim() || file.name.replace(/\.pdf$/i, "");
+    const etapa = document.getElementById("impEtapa")?.value || "Ensino Médio";
+    const ano = (document.getElementById("impAno")?.value || "2027").trim();
+
+    if (typeof pdfjsLib === "undefined") {
+      status.textContent = "Biblioteca pdf.js indisponível. Verifique sua conexão com a internet.";
+      return;
+    }
+    status.textContent = "Lendo páginas do PDF...";
+    try {
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+      const aulasExtraidas = [];
+      let currentSerie = "1º Ano";
+      let currentBim = "1º Bimestre";
+      const codRegex = /(?:EF\d{2}[A-Z]{2}\d{2}\*?|EM13[A-Z]{3}\d{3}|EM13CO\d{2})/g;
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const text = content.items.map(it => it.str).join(" ");
+        if (!/Escopo-Sequ[eê]ncia/i.test(text)) continue;
+
+        const mSerie = text.match(/([1-9])[ªº°a]\s*S[eé]rie|([1-9])[º°o]\s*Ano/i);
+        if (mSerie) currentSerie = (mSerie[1] || mSerie[2]) + "º Ano";
+        const mBim = text.match(/([1-4])[º°o]\s*Bimestre/i);
+        if (mBim) currentBim = mBim[1] + "º Bimestre";
+
+        const habs = Array.from(new Set(text.match(codRegex) || []));
+        const aeMatch = text.match(/AE\s*\d+\s*[-–]\s*[^.]+\./g);
+        const aeText = aeMatch ? aeMatch[0] : "";
+
+        aulasExtraidas.push({
+          serie: currentSerie,
+          bimestre: currentBim,
+          aula: "Pág. " + i,
+          titulo: "Conteúdo Escopo-Sequência (" + currentSerie + " - " + currentBim + ")",
+          conteudo: text.slice(0, 380).trim() + "...",
+          objetivos: "",
+          habilidades: habs.join(", "),
+          ae: aeText
+        });
+      }
+
+      if (aulasExtraidas.length === 0) {
+        status.textContent = "Não foram encontradas páginas com Escopo-Sequência neste PDF.";
+        return;
+      }
+      const db = getDB();
+      db.push({
+        id: "guia_" + Date.now(),
+        materia, etapa, ano,
+        arquivo: file.name,
+        aulas: aulasExtraidas
+      });
+      saveDB(db);
+      status.textContent = `✅ Guia "${materia}" importado com ${aulasExtraidas.length} registros de Escopo-Sequência!`;
+      renderDB();
+    } catch (err) {
+      console.error(err);
+      status.textContent = "Erro ao ler o PDF: " + err.message;
+    }
+  });
+
+  // Modal de busca dentro do Plano de Aula (Editor)
+  let targetLessonCard = null;
+  function openModalForCard(cardEl) {
+    targetLessonCard = cardEl || null;
+    const modal = document.getElementById("modalCurriculo");
+    if (!modal) return;
+    renderDB();
+    renderModalList();
+    modal.style.display = "flex";
+  }
+
+  function renderModalList() {
+    const listEl = document.getElementById("modalCurriculoLista");
+    if (!listEl) return;
+    const rows = filtrarAulas(
+      document.getElementById("mFiltroGuia")?.value || "",
+      document.getElementById("mFiltroSerie")?.value || "",
+      document.getElementById("mFiltroBim")?.value || "",
+      document.getElementById("mFiltroTexto")?.value || ""
+    );
+    if (rows.length === 0) {
+      listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">Nenhuma aula encontrada.</div>';
+      return;
+    }
+    listEl.innerHTML = rows.slice(0, 80).map((r, idx) => `
+      <div class="aula-pick-item">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <h5>${escapeHtml(r.aula)} — ${escapeHtml(r.titulo)}</h5>
+            <p><strong>${escapeHtml(r.materia)}</strong> • ${escapeHtml(r.serie)} • ${escapeHtml(r.bimestre)}</p>
+          </div>
+          <button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;white-space:nowrap;" onclick="window.__aplicarAulaNoPlano(${idx})">Inserir no plano</button>
+        </div>
+        <p style="margin-top:4px;"><strong>Conteúdo:</strong> ${escapeHtml(r.conteudo)}</p>
+        ${r.objetivos ? `<p><strong>Objetivos:</strong> ${escapeHtml(r.objetivos)}</p>` : ""}
+        ${r.ae ? `<p><strong>AE:</strong> ${escapeHtml(r.ae)}</p>` : ""}
+        <div class="aula-pick-badges">
+          ${(r.habilidades || "").split(",").map(h => h.trim()).filter(Boolean).map(h => `<span class="badge-hab">${escapeHtml(h)}</span>`).join("")}
+        </div>
+      </div>
+    `).join("");
+    window.__ultimasRowsModal = rows.slice(0, 80);
+  }
+
+  window.__aplicarAulaNoPlano = function(idx) {
+    const r = (window.__ultimasRowsModal || [])[idx];
+    if (!r) return;
+    if (targetLessonCard) {
+      const tema = targetLessonCard.querySelector('[data-field="tema"]');
+      const hab = targetLessonCard.querySelector('[data-field="habilidade"]');
+      const desc = targetLessonCard.querySelector('[data-field="descricao"]');
+      const rec = targetLessonCard.querySelector('[data-field="recursos"]');
+      if (tema) tema.value = `${r.aula}: ${r.titulo}`;
+      if (hab) hab.value = r.habilidades + (r.ae ? "\n" + r.ae : "");
+      if (desc) desc.value = `Conteúdo: ${r.conteudo}\nObjetivos: ${r.objetivos}`;
+      tema?.dispatchEvent(new Event("input", {bubbles:true}));
+      hab?.dispatchEvent(new Event("input", {bubbles:true}));
+      desc?.dispatchEvent(new Event("input", {bubbles:true}));
+    } else {
+      const txt = `${r.aula} - ${r.titulo}\nHabilidades: ${r.habilidades}\nConteúdo: ${r.conteudo}\nObjetivos: ${r.objetivos}\nAE: ${r.ae}`;
+      navigator.clipboard?.writeText(txt);
+      alert("Informações copiadas para a área de transferência:\n\n" + txt);
+    }
+    document.getElementById("modalCurriculo").style.display = "none";
+  };
+
+  document.getElementById("btnFecharModalCurriculo")?.addEventListener("click", () => {
+    document.getElementById("modalCurriculo").style.display = "none";
+  });
+  ["mFiltroGuia","mFiltroSerie","mFiltroBim","mFiltroTexto"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", renderModalList);
+    if (el) el.addEventListener("change", renderModalList);
+  });
+
+  // Injeta automaticamente um botão "Buscar no Currículo" nos cartões de aula quando abertos no editor
+  const observer = new MutationObserver(() => {
+    document.querySelectorAll(".lesson-card").forEach(card => {
+      if (card.querySelector(".btn-pick-curriculo")) return;
+      const head = card.querySelector(".lesson-card-head") || card.firstElementChild;
+      if (!head) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-pick-curriculo";
+      btn.textContent = "📚 Buscar no Currículo";
+      btn.addEventListener("click", () => openModalForCard(card));
+      head.appendChild(btn);
+    });
+  });
+  observer.observe(document.body, {childList: true, subtree: true});
+
+  // Expor para uso global se necessário
+  window.__abrirModalCurriculo = openModalForCard;
+})();
+</script>
 
 </body>
 </html>
