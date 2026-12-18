@@ -2489,18 +2489,23 @@
         const aeMatch = text.match(/AE\s*\d+\s*[-–]\s*[^.]+\./g);
         const aeText = aeMatch ? aeMatch[0] : "";
 
-        // Extrai aulas individuais (ex.: "Aula 01 - Aquecimento: Sistema de numeração decimal")
-        const aulaRegex = /(?:Aula|AULA)\s*0*(\d{1,3})\s*[-–:]\s*([^\n|•]{4,140})|(?:^|\s)0*(\d{1,2})\s+((?:Aquecimento|Desenvolvimento|Consolida[cç][aã]o|Revis[aã]o|Introdu[cç][aã]o|Aprofundamento|Sistematiza[cç][aã]o|Verifica[cç][aã]o|Avalia[cç][aã]o)\s*:[^-–\n|•]{3,110})/gi;
+        // Extrai aulas individuais (flexível para os diferentes formatos de Escopo-Sequência)
+        const aulaRegex = /(?:Aula|AULA)\s*0*(\d{1,2})\s*[-–:.]?\s*([^\n|•]{4,140})|(?:^|\n|\s)0*(\d{1,2})\s*[-–:.]\s*([^\n|•]{4,140})|(?:^|\n|\s)0*(\d{1,2})\s+((?:Aquecimento|Desenvolvimento|Consolida[cç][aã]o|Revis[aã]o|Introdu[cç][aã]o|Aprofundamento|Sistematiza[cç][aã]o|Verifica[cç][aã]o|Avalia[cç][aã]o)\s*:[^-\n|•]{3,120})/gi;
         let matchAula;
         let achouNaPagina = 0;
         while ((matchAula = aulaRegex.exec(text)) !== null) {
-          const numRaw = matchAula[1] || matchAula[3];
-          const titRaw = matchAula[2] || matchAula[4] || "";
-          const numPad = String(parseInt(numRaw, 10)).padStart(2, "0");
+          const numRaw = matchAula[1] || matchAula[3] || matchAula[5];
+          const titRaw = matchAula[2] || matchAula[4] || matchAula[6] || "";
+          const numInt = parseInt(numRaw, 10);
+          if (isNaN(numInt) || numInt <= 0 || numInt > 60) continue;
+          const numPad = String(numInt).padStart(2, "0");
           const titLimpo = titRaw.replace(/\s+/g, " ").trim();
-          // Evita duplicatas idênticas na mesma série/bimestre
-          const dup = aulasExtraidas.some(x => x.serie === currentSerie && x.bimestre === currentBim && x.aula === "Aula " + numPad && x.titulo === titLimpo);
-          if (!dup) {
+          const dup = aulasExtraidas.some(x =>
+            x.serie === currentSerie &&
+            x.bimestre === currentBim &&
+            x.aula === "Aula " + numPad
+          );
+          if (!dup && titLimpo.length >= 4) {
             aulasExtraidas.push({
               serie: currentSerie,
               bimestre: currentBim,
@@ -2514,14 +2519,14 @@
             achouNaPagina++;
           }
         }
-        // Só usa fallback de texto da página se não encontrou nenhuma aula numerada
+        // Fallback sem corte de 420 caracteres (salva o texto completo da página)
         if (achouNaPagina === 0) {
           aulasExtraidas.push({
             serie: currentSerie,
             bimestre: currentBim,
             aula: "Pág. " + i,
             titulo: "Conteúdo (" + currentSerie + " - " + currentBim + ")",
-            conteudo: text.slice(0, 420).trim() + (text.length > 420 ? "..." : ""),
+            conteudo: text.trim(),
             objetivos: "",
             habilidades: habs.join(", "),
             ae: aeText
@@ -2547,7 +2552,7 @@
             bimestre: currentBim,
             aula: "Pág. " + i,
             titulo: "Página " + i + " (" + materia + ")",
-            conteudo: text.slice(0, 420) + (text.length > 420 ? "..." : ""),
+            conteudo: text.trim(),
             objetivos: "",
             habilidades: habs.join(", "),
             ae: aeMatch ? aeMatch[0] : ""
