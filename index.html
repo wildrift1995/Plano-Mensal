@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gerador de Plano de Aula — E.E. José Theodoro de Moraes</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Biblioteca PDF.js para ler e transcrever PDFs (Mapa Foco) no navegador -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
   <!-- Biblioteca para exportar diretamente em Word (.docx) no navegador -->
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
   <style>
@@ -88,9 +91,14 @@
               <span>🆕</span> Novo Plano
             </button>
 
+            <button id="btnAbrirMapaFoco" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-violet-600 hover:bg-violet-700 text-white rounded-lg shadow-sm transition cursor-pointer">
+              <span>📑</span> Mapa Foco (PDF)
+            </button>
+
             <button id="btnCarregarExemplo" type="button"
               class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm transition cursor-pointer">
-              <span>📋</span> Exemplo (7º B)
+              <span>📋</span> Meu Exemplo
             </button>
 
             <button id="btnExportarDocx" type="button"
@@ -217,6 +225,55 @@
               <option>3º Bimestre</option>
               <option selected>4º Bimestre</option>
             </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1.5. MAPA FOCO (PDF TRANSCRITO + AUXÍLIO IA) -->
+      <section class="bg-white border border-violet-200 rounded-2xl shadow-sm p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-violet-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>📑</span> Mapa Foco (PDF Transcrito) & Auxílio IA
+            </h2>
+            <p class="text-xs text-slate-500">Anexe o PDF do Mapa Foco para extrair o texto automaticamente e preencher <strong>Material Digital</strong>, <strong>Aprendizagem Essencial*</strong> e <strong>Desenvolvimento</strong> com IA.</p>
+          </div>
+          <span id="statusMapaFoco" class="text-xs font-semibold text-violet-700 bg-violet-50 border border-violet-200 px-3 py-1 rounded-full">
+            Nenhum PDF vinculado
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 space-y-3">
+            <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-violet-300 hover:border-violet-500 rounded-xl bg-violet-50/50 hover:bg-violet-50 transition cursor-pointer px-4 text-center">
+              <span class="text-2xl mb-1">📄</span>
+              <span class="text-xs font-bold text-violet-800">Clique para anexar o PDF do Mapa Foco</span>
+              <span class="text-[11px] text-slate-500 mt-0.5">Também aceita .txt ou colar o texto ao lado</span>
+              <input id="inputMapaFocoPdf" type="file" accept=".pdf,.txt" class="hidden" />
+            </label>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btnPreencherAutoMapa" type="button"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-lg shadow-sm transition cursor-pointer">
+                <span>⚡</span> Extrair p/ Plano
+              </button>
+              <button id="btnCopiarPromptIA" type="button"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-violet-800 bg-violet-100 hover:bg-violet-200 border border-violet-300 rounded-lg transition cursor-pointer">
+                <span>✨</span> Copiar p/ IA (Gemini)
+              </button>
+            </div>
+            <button id="btnConfigurarChaveIA" type="button"
+              class="w-full py-1.5 text-[11px] font-semibold text-slate-600 hover:text-violet-700 bg-slate-50 hover:bg-violet-50 border border-slate-200 rounded-lg transition cursor-pointer">
+              ⚙️ Preencher Automático via API Gemini (Opcional)
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col">
+            <label for="txtMapaFocoTranscrito" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+              Texto Transcrito do Mapa Foco (editável)
+            </label>
+            <textarea id="txtMapaFocoTranscrito" rows="6" placeholder="O texto do PDF do Mapa Foco aparecerá aqui automaticamente após o envio. Você também pode colar o texto diretamente..."
+              class="w-full flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-600"></textarea>
           </div>
         </div>
       </section>
@@ -1058,12 +1115,113 @@
       renderSemanas();
     });
 
+    const CUSTOM_EXEMPLO_KEY = "jtm_custom_exemplo_v1";
+    const CUSTOM_EXEMPLO_TEXTO_KEY = "jtm_custom_exemplo_texto_v1";
+
+    function obterExemploAtivo() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_EXEMPLO_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    function atualizarStatusModalExemplo() {
+      const temCustom = Boolean(obterExemploAtivo());
+      const statusEl = document.getElementById("statusExemploSalvo");
+      if (temCustom) {
+        statusEl.textContent = "✅ Você tem um exemplo personalizado salvo neste navegador.";
+        statusEl.className = "text-xs font-semibold text-emerald-700";
+      } else {
+        statusEl.textContent = "ℹ️ Nenhum exemplo personalizado salvo ainda. Você pode salvar o plano atual, anexar um arquivo .json ou colar um texto abaixo.";
+        statusEl.className = "text-xs text-slate-500";
+      }
+      document.getElementById("txtAnotacaoExemplo").value = localStorage.getItem(CUSTOM_EXEMPLO_TEXTO_KEY) || "";
+    }
+
     document.getElementById("btnCarregarExemplo").addEventListener("click", () => {
-      if (confirm(`Carregar os dados do exemplo (7º B - Matemática - Outubro) na sala "${salaAtiva}"? Isso substituirá o rascunho atual desta sala.`)) {
-        estado = obterExemplo7BOutubro();
+      atualizarStatusModalExemplo();
+      document.getElementById("modalExemplo").classList.remove("hidden");
+    });
+
+    document.getElementById("btnFecharModalExemplo").addEventListener("click", () => {
+      document.getElementById("modalExemplo").classList.add("hidden");
+    });
+
+    document.getElementById("btnSalvarAtualComoExemplo").addEventListener("click", () => {
+      try {
+        localStorage.setItem(CUSTOM_EXEMPLO_KEY, JSON.stringify(estado));
+        atualizarStatusModalExemplo();
+        alert("Plano atual salvo como o seu novo Exemplo!");
+      } catch (e) {
+        alert("Não foi possível salvar o exemplo.");
+      }
+    });
+
+    document.getElementById("btnAplicarExemploSalvo").addEventListener("click", () => {
+      const custom = obterExemploAtivo();
+      if (!custom) {
+        alert("Você ainda não salvou ou anexou um exemplo personalizado. Use a opção 1 (Salvar Plano Atual) ou anexe um arquivo .json.");
+        return;
+      }
+      if (confirm(`Carregar o seu exemplo salvo na sala "${salaAtiva}"? Isso substituirá o rascunho atual desta sala.`)) {
+        estado = JSON.parse(JSON.stringify(custom));
+        estado.turma = salaAtiva;
         sincronizarCabecalhoInputs();
         salvarLocal();
         renderSemanas();
+        document.getElementById("modalExemplo").classList.add("hidden");
+      }
+    });
+
+    document.getElementById("btnBaixarExemploJson").addEventListener("click", () => {
+      const dados = obterExemploAtivo() || estado;
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Meu Exemplo - Plano de Aula.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("inputAnexarExemplo").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const conteudo = evt.target.result;
+        try {
+          const parsed = JSON.parse(conteudo);
+          if (parsed && typeof parsed === "object") {
+            localStorage.setItem(CUSTOM_EXEMPLO_KEY, JSON.stringify(parsed));
+            atualizarStatusModalExemplo();
+            alert(`Arquivo "${file.name}" anexado e salvo como seu Exemplo!`);
+          }
+        } catch (err) {
+          // Se não for JSON, salva no campo de texto livre
+          localStorage.setItem(CUSTOM_EXEMPLO_TEXTO_KEY, conteudo);
+          atualizarStatusModalExemplo();
+          alert(`Texto do arquivo "${file.name}" anexado no campo de Texto Livre!`);
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    document.getElementById("btnSalvarTextoExemplo").addEventListener("click", () => {
+      const txt = document.getElementById("txtAnotacaoExemplo").value;
+      localStorage.setItem(CUSTOM_EXEMPLO_TEXTO_KEY, txt);
+      alert("Texto de exemplo salvo!");
+    });
+
+    document.getElementById("btnLimparExemploPersonalizado").addEventListener("click", () => {
+      if (confirm("Deseja remover o exemplo personalizado salvo?")) {
+        localStorage.removeItem(CUSTOM_EXEMPLO_KEY);
+        localStorage.removeItem(CUSTOM_EXEMPLO_TEXTO_KEY);
+        atualizarStatusModalExemplo();
       }
     });
 
@@ -1354,5 +1512,278 @@
     // Inicializa verificando se já está logado nesta sessão
     verificarSessao();
   </script>
+
+  <!-- ==================== MODAL: GERENCIAR / ANEXAR EXEMPLO ==================== -->
+  <div id="modalExemplo" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Gerenciar / Anexar Exemplo</h3>
+          <p class="text-xs text-amber-100">Salve o plano atual como exemplo, cole dados personalizados ou anexe um arquivo.</p>
+        </div>
+        <button id="btnFecharModalExemplo" type="button" class="text-white/80 hover:text-white text-2xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto">
+        <!-- Opção 1: Salvar o que está preenchido agora na tela como o novo Exemplo -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+          <p class="text-xs font-bold text-amber-900 uppercase tracking-wider">1. Salvar o plano atual como Exemplo</p>
+          <p class="text-xs text-amber-800">Preencha a sala normalmente e clique abaixo para que este plano se torne o seu novo exemplo reutilizável em qualquer sala.</p>
+          <button id="btnSalvarAtualComoExemplo" type="button"
+            class="px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-sm transition cursor-pointer">
+            💾 Salvar Plano Atual como Meu Exemplo
+          </button>
+        </div>
+
+        <!-- Opção 2: Anexar arquivo JSON/TXT ou aplicar o Exemplo salvo -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <p class="text-xs font-bold text-slate-700 uppercase tracking-wider">2. Carregar ou Anexar Exemplo</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnAplicarExemploSalvo" type="button"
+              class="px-4 py-2 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-sm transition cursor-pointer">
+              📥 Carregar Meu Exemplo na Sala
+            </button>
+            <button id="btnBaixarExemploJson" type="button"
+              class="px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer">
+              ⬇️ Baixar Exemplo (.json)
+            </button>
+            <label class="px-3.5 py-2 text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg transition cursor-pointer inline-flex items-center gap-1">
+              📎 Anexar Arquivo (.json)
+              <input id="inputAnexarExemplo" type="file" accept=".json,.txt" class="hidden" />
+            </label>
+          </div>
+          <p id="statusExemploSalvo" class="text-xs text-slate-500"></p>
+        </div>
+
+        <!-- Opção 3: Texto / Anotação livre de Exemplo -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
+          <label for="txtAnotacaoExemplo" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">3. Anexar Texto Livre / Modelo de Exemplo</label>
+          <p class="text-xs text-slate-500">Cole aqui qualquer texto, observação, cabeçalho ou roteiro que você queira deixar guardado como referência.</p>
+          <textarea id="txtAnotacaoExemplo" rows="4" placeholder="Cole aqui qualquer informação de exemplo..."
+            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="btnSalvarTextoExemplo" type="button"
+              class="px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition cursor-pointer">
+              Salvar Texto
+            </button>
+            <button id="btnLimparExemploPersonalizado" type="button"
+              class="text-xs font-semibold text-rose-600 hover:text-rose-800 cursor-pointer">
+              Restaurar Exemplo Padrão
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    // ==================== MAPA FOCO (PDF TRANSCRITO + AUXÍLIO IA) ====================
+    const MAPA_FOCO_PREFIX = "jtm_mapa_foco_v1_";
+    const GEMINI_KEY_STORAGE = "jtm_gemini_api_key_v1";
+
+    function getMapaFocoKey() {
+      return MAPA_FOCO_PREFIX + (salaAtiva || "geral").replace(/\s+/g, "_");
+    }
+
+    function carregarMapaFocoSala() {
+      const txtEl = document.getElementById("txtMapaFocoTranscrito");
+      const statusEl = document.getElementById("statusMapaFoco");
+      if (!txtEl || !statusEl) return;
+      try {
+        const raw = localStorage.getItem(getMapaFocoKey());
+        if (raw) {
+          const obj = JSON.parse(raw);
+          txtEl.value = obj.texto || "";
+          statusEl.textContent = obj.nomeArquivo ? "✅ Vinculado: " + obj.nomeArquivo : (obj.texto ? "✅ Texto salvo" : "Nenhum PDF vinculado");
+        } else {
+          txtEl.value = "";
+          statusEl.textContent = "Nenhum PDF vinculado";
+        }
+      } catch (e) {}
+    }
+
+    function salvarMapaFocoSala(texto, nomeArquivo) {
+      try {
+        const anterior = JSON.parse(localStorage.getItem(getMapaFocoKey()) || "{}");
+        const novo = {
+          texto: texto !== undefined ? texto : (anterior.texto || ""),
+          nomeArquivo: nomeArquivo !== undefined ? nomeArquivo : (anterior.nomeArquivo || "")
+        };
+        localStorage.setItem(getMapaFocoKey(), JSON.stringify(novo));
+        const statusEl = document.getElementById("statusMapaFoco");
+        if (statusEl) {
+          statusEl.textContent = novo.nomeArquivo ? "✅ Vinculado: " + novo.nomeArquivo : (novo.texto ? "✅ Texto salvo" : "Nenhum PDF vinculado");
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("btnAbrirMapaFoco").addEventListener("click", () => {
+      const sec = document.getElementById("txtMapaFocoTranscrito");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    document.getElementById("txtMapaFocoTranscrito").addEventListener("input", (e) => {
+      salvarMapaFocoSala(e.target.value);
+    });
+
+    document.getElementById("inputMapaFocoPdf").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById("statusMapaFoco");
+      const txtEl = document.getElementById("txtMapaFocoTranscrito");
+      statusEl.textContent = "⏳ Lendo e transcrevendo arquivo...";
+
+      try {
+        if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+          if (!window.pdfjsLib) {
+            alert("Leitor de PDF ainda está carregando. Tente novamente em alguns segundos.");
+            statusEl.textContent = "Erro ao carregar leitor de PDF";
+            return;
+          }
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = "";
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const strings = content.items.map(item => item.str);
+            fullText += "\n--- Página " + i + " ---\n" + strings.join(" ") + "\n";
+          }
+          txtEl.value = fullText.trim();
+          salvarMapaFocoSala(txtEl.value, file.name);
+        } else {
+          const text = await file.text();
+          txtEl.value = text;
+          salvarMapaFocoSala(text, file.name);
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "❌ Não foi possível ler o PDF";
+        alert("Erro ao transcrever o PDF. Verifique se o arquivo não está protegido por senha ou escaneado como imagem.");
+      }
+      e.target.value = "";
+    });
+
+    function extrairDadosBasicosMapa(texto) {
+      const linhas = texto.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const aulasMatch = texto.match(/Aula\s*\d+[^\n.]*/gi) || [];
+      const aeMatch = texto.match(/AE\s*\d+[^\n]*/gi) || [];
+      return {
+        materialDigital: aulasMatch.slice(0, 3).join("\n") || (linhas[0] || ""),
+        aprendizagemEssencial: aeMatch.slice(0, 2).join("\n") || (linhas[1] || ""),
+        desenvolvimento: texto.slice(0, 600).trim()
+      };
+    }
+
+    document.getElementById("btnPreencherAutoMapa").addEventListener("click", () => {
+      const texto = document.getElementById("txtMapaFocoTranscrito").value.trim();
+      if (!texto) {
+        alert("Anexe um PDF do Mapa Foco ou cole o texto transcrito primeiro!");
+        return;
+      }
+      const extraido = extrairDadosBasicosMapa(texto);
+      if (!estado.semanas || estado.semanas.length === 0) {
+        estado.semanas = [criarSemanaPadrao()];
+      }
+      const sem = estado.semanas[0];
+      if (!sem.aulas || sem.aulas.length === 0) {
+        sem.aulas = [criarAulaPadrao()];
+      }
+      const aula = sem.aulas[0];
+      aula.materialDigital = extraido.materialDigital || aula.materialDigital;
+      aula.aprendizagemEssencial = extraido.aprendizagemEssencial || aula.aprendizagemEssencial;
+      aula.desenvolvimento = extraido.desenvolvimento || aula.desenvolvimento;
+      salvarLocal();
+      renderSemanas();
+      alert("Informações extraídas e preenchidas na Semana 1 - Registro 1! Para um preenchimento inteligente e estruturado completo, use os botões de IA.");
+    });
+
+    document.getElementById("btnCopiarPromptIA").addEventListener("click", async () => {
+      const texto = document.getElementById("txtMapaFocoTranscrito").value.trim();
+      if (!texto) {
+        alert("Anexe um PDF do Mapa Foco ou cole o texto transcrito primeiro!");
+        return;
+      }
+      const comp = estado.componente || "Componente Curricular";
+      const promptTxt = "Com base no texto do MAPA FOCO abaixo para a turma \"" + salaAtiva + "\" (" + comp + "), organize e preencha o Plano de Aula com os campos exatos:\n\n" +
+        "1. Número e Título do Material Digital:\n" +
+        "2. Aprendizagem Essencial*:\n" +
+        "3. Desenvolvimento (Passo a passo, metodologias e estratégias):\n\n" +
+        "Texto do Mapa Foco:\n\"\"\"\n" + texto + "\n\"\"\"";
+      try {
+        await navigator.clipboard.writeText(promptTxt);
+        alert("Prompt com o texto do Mapa Foco copiado! Agora basta colar aqui no Gemini para receber os campos prontos.");
+      } catch (e) {
+        prompt("Copie o texto abaixo:", promptTxt);
+      }
+    });
+
+    document.getElementById("btnConfigurarChaveIA").addEventListener("click", async () => {
+      const texto = document.getElementById("txtMapaFocoTranscrito").value.trim();
+      if (!texto) {
+        alert("Anexe um PDF do Mapa Foco ou cole o texto transcrito primeiro!");
+        return;
+      }
+      let apiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+      if (!apiKey) {
+        apiKey = prompt("Cole sua chave de API do Google Gemini (Gemini API Key) para preencher automaticamente dentro do site:");
+        if (!apiKey || !apiKey.trim()) return;
+        apiKey = apiKey.trim();
+        localStorage.setItem(GEMINI_KEY_STORAGE, apiKey);
+      }
+
+      const statusEl = document.getElementById("statusMapaFoco");
+      statusEl.textContent = "✨ Gerando com IA Gemini...";
+
+      try {
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: "Você é um assistente pedagógico. Com base no texto do Mapa Foco abaixo para a turma " + salaAtiva + ", retorne APENAS um JSON válido com as chaves: \"materialDigital\" (Número e Título do Material Digital), \"aprendizagemEssencial\" (Aprendizagem Essencial*) e \"desenvolvimento\" (Passo a passo, metodologias e estratégias). Texto:\n\n" + texto
+              }]
+            }]
+          })
+        });
+        const data = await resp.json();
+        const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error("Resposta da IA não retornou JSON válido.");
+        const parsed = JSON.parse(jsonMatch[0]);
+
+        if (!estado.semanas || estado.semanas.length === 0) estado.semanas = [criarSemanaPadrao()];
+        const sem = estado.semanas[0];
+        if (!sem.aulas || sem.aulas.length === 0) sem.aulas = [criarAulaPadrao()];
+        const aula = sem.aulas[0];
+
+        if (parsed.materialDigital) aula.materialDigital = parsed.materialDigital;
+        if (parsed.aprendizagemEssencial) aula.aprendizagemEssencial = parsed.aprendizagemEssencial;
+        if (parsed.desenvolvimento) aula.desenvolvimento = parsed.desenvolvimento;
+
+        salvarLocal();
+        renderSemanas();
+        statusEl.textContent = "✅ Preenchido com IA Gemini!";
+        alert("Campos preenchidos automaticamente com a IA Gemini na Semana 1 - Registro 1!");
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "❌ Erro na API Gemini";
+        if (confirm("Erro ao chamar a API do Gemini. Deseja remover a chave salva para digitar outra?")) {
+          localStorage.removeItem(GEMINI_KEY_STORAGE);
+        }
+      }
+    });
+
+    const _origIrParaView = irParaView;
+    irParaView = function(view) {
+      _origIrParaView(view);
+      if (view === "editor") {
+        carregarMapaFocoSala();
+      }
+    };
+  </script>
+
 </body>
 </html>
