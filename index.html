@@ -96,10 +96,7 @@
               <span>📑</span> Mapa Foco (PDF)
             </button>
 
-            <button id="btnCarregarExemplo" type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm transition cursor-pointer">
-              <span>📋</span> Meu Exemplo
-            </button>
+
 
             <button id="btnExportarDocx" type="button"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-md transition cursor-pointer">
@@ -195,8 +192,26 @@
 
           <div>
             <label for="inpComponente" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Componente Curricular</label>
-            <input id="inpComponente" type="text" placeholder="Ex.: Matemática"
+            <input id="inpComponente" type="text" list="listaMateriasFundamental" placeholder="Ex.: Matemática"
               class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            <datalist id="listaMateriasFundamental">
+              <option value="Língua Portuguesa"></option>
+              <option value="Matemática"></option>
+              <option value="Ciências"></option>
+              <option value="História"></option>
+              <option value="Geografia"></option>
+              <option value="Língua Inglesa"></option>
+              <option value="Arte"></option>
+              <option value="Educação Física"></option>
+              <option value="Tecnologia e Inovação"></option>
+              <option value="Projeto de Vida"></option>
+              <option value="Educação Financeira"></option>
+              <option value="Eletivas"></option>
+              <option value="Práticas Experimentais"></option>
+              <option value="Orientação de Estudos Matemática"></option>
+              <option value="Orientação de Estudos Português"></option>
+              <option value="EMA"></option>
+            </datalist>
           </div>
 
           <div>
@@ -335,6 +350,31 @@
     const SESSION_KEY = "jtm_auth_logado";
 
     // ==================== ABAS E SALAS DISPONÍVEIS ====================
+
+    // ==================== MATÉRIAS DO ENSINO FUNDAMENTAL ====================
+    const MATERIAS_FUNDAMENTAL = [
+      "Língua Portuguesa",
+      "Matemática",
+      "Ciências",
+      "História",
+      "Geografia",
+      "Língua Inglesa",
+      "Arte",
+      "Educação Física",
+      "Tecnologia e Inovação",
+      "Projeto de Vida",
+      "Educação Financeira",
+      "Eletivas",
+      "Práticas Experimentais",
+      "Orientação de Estudos Matemática",
+      "Orientação de Estudos Português",
+      "EMA"
+    ];
+
+    function isEnsinoFundamental(ano) {
+      return ["6º Ano", "7º Ano", "8º Ano", "9º Ano"].includes(ano);
+    }
+
     const SALAS_MAP_KEY = "jtm_salas_config_v1";
 
     const DEFAULT_SALAS_POR_ANO = {
@@ -614,7 +654,15 @@
               ${preenchido ? "Com plano" : "Vazio"}
             </span>
           </div>
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between w-full">
+          ${isEnsinoFundamental(abaAtiva) ? `
+            <div class="mt-4 pt-3 border-t border-slate-100 w-full">
+              <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Matérias (${MATERIAS_FUNDAMENTAL.length})</p>
+              <div class="flex flex-wrap gap-1">
+                ${MATERIAS_FUNDAMENTAL.map(m => `<span class="px-1.5 py-0.5 text-[10px] font-medium bg-slate-100 text-slate-600 rounded">${escapeAttr(m)}</span>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between w-full">
             <span class="text-xs font-medium text-slate-500">${abaAtiva}</span>
             <span class="text-xs font-bold text-teal-700 group-hover:translate-x-1 transition">Abrir plano →</span>
           </div>
@@ -1146,116 +1194,6 @@
       renderSemanas();
     });
 
-    const CUSTOM_EXEMPLO_KEY = "jtm_custom_exemplo_v1";
-    const CUSTOM_EXEMPLO_TEXTO_KEY = "jtm_custom_exemplo_texto_v1";
-
-    function obterExemploAtivo() {
-      try {
-        const raw = localStorage.getItem(CUSTOM_EXEMPLO_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return null;
-    }
-
-    function atualizarStatusModalExemplo() {
-      const temCustom = Boolean(obterExemploAtivo());
-      const statusEl = document.getElementById("statusExemploSalvo");
-      if (temCustom) {
-        statusEl.textContent = "✅ Você tem um exemplo personalizado salvo neste navegador.";
-        statusEl.className = "text-xs font-semibold text-emerald-700";
-      } else {
-        statusEl.textContent = "ℹ️ Nenhum exemplo personalizado salvo ainda. Você pode salvar o plano atual, anexar um arquivo .json ou colar um texto abaixo.";
-        statusEl.className = "text-xs text-slate-500";
-      }
-      document.getElementById("txtAnotacaoExemplo").value = localStorage.getItem(CUSTOM_EXEMPLO_TEXTO_KEY) || "";
-    }
-
-    document.getElementById("btnCarregarExemplo").addEventListener("click", () => {
-      atualizarStatusModalExemplo();
-      document.getElementById("modalExemplo").classList.remove("hidden");
-    });
-
-    document.getElementById("btnFecharModalExemplo").addEventListener("click", () => {
-      document.getElementById("modalExemplo").classList.add("hidden");
-    });
-
-    document.getElementById("btnSalvarAtualComoExemplo").addEventListener("click", () => {
-      try {
-        localStorage.setItem(CUSTOM_EXEMPLO_KEY, JSON.stringify(estado));
-        atualizarStatusModalExemplo();
-        alert("Plano atual salvo como o seu novo Exemplo!");
-      } catch (e) {
-        alert("Não foi possível salvar o exemplo.");
-      }
-    });
-
-    document.getElementById("btnAplicarExemploSalvo").addEventListener("click", () => {
-      const custom = obterExemploAtivo();
-      if (!custom) {
-        alert("Você ainda não salvou ou anexou um exemplo personalizado. Use a opção 1 (Salvar Plano Atual) ou anexe um arquivo .json.");
-        return;
-      }
-      if (confirm(`Carregar o seu exemplo salvo na sala "${salaAtiva}"? Isso substituirá o rascunho atual desta sala.`)) {
-        estado = JSON.parse(JSON.stringify(custom));
-        estado.turma = salaAtiva;
-        sincronizarCabecalhoInputs();
-        salvarLocal();
-        renderSemanas();
-        document.getElementById("modalExemplo").classList.add("hidden");
-      }
-    });
-
-    document.getElementById("btnBaixarExemploJson").addEventListener("click", () => {
-      const dados = obterExemploAtivo() || estado;
-      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Meu Exemplo - Plano de Aula.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("inputAnexarExemplo").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        const conteudo = evt.target.result;
-        try {
-          const parsed = JSON.parse(conteudo);
-          if (parsed && typeof parsed === "object") {
-            localStorage.setItem(CUSTOM_EXEMPLO_KEY, JSON.stringify(parsed));
-            atualizarStatusModalExemplo();
-            alert(`Arquivo "${file.name}" anexado e salvo como seu Exemplo!`);
-          }
-        } catch (err) {
-          // Se não for JSON, salva no campo de texto livre
-          localStorage.setItem(CUSTOM_EXEMPLO_TEXTO_KEY, conteudo);
-          atualizarStatusModalExemplo();
-          alert(`Texto do arquivo "${file.name}" anexado no campo de Texto Livre!`);
-        }
-        e.target.value = "";
-      };
-      reader.readAsText(file, "UTF-8");
-    });
-
-    document.getElementById("btnSalvarTextoExemplo").addEventListener("click", () => {
-      const txt = document.getElementById("txtAnotacaoExemplo").value;
-      localStorage.setItem(CUSTOM_EXEMPLO_TEXTO_KEY, txt);
-      alert("Texto de exemplo salvo!");
-    });
-
-    document.getElementById("btnLimparExemploPersonalizado").addEventListener("click", () => {
-      if (confirm("Deseja remover o exemplo personalizado salvo?")) {
-        localStorage.removeItem(CUSTOM_EXEMPLO_KEY);
-        localStorage.removeItem(CUSTOM_EXEMPLO_TEXTO_KEY);
-        atualizarStatusModalExemplo();
-      }
-    });
-
     document.getElementById("btnNovoPlano").addEventListener("click", () => {
       if (confirm(`Deseja limpar o formulário da sala "${salaAtiva}" e iniciar um novo plano em branco?`)) {
         estado = criarEstadoInicial(salaAtiva);
@@ -1543,69 +1481,6 @@
     // Inicializa verificando se já está logado nesta sessão
     verificarSessao();
   </script>
-
-  <!-- ==================== MODAL: GERENCIAR / ANEXAR EXEMPLO ==================== -->
-  <div id="modalExemplo" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-white px-6 py-4 flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-extrabold">Gerenciar / Anexar Exemplo</h3>
-          <p class="text-xs text-amber-100">Salve o plano atual como exemplo, cole dados personalizados ou anexe um arquivo.</p>
-        </div>
-        <button id="btnFecharModalExemplo" type="button" class="text-white/80 hover:text-white text-2xl font-bold leading-none cursor-pointer">&times;</button>
-      </div>
-
-      <div class="p-6 space-y-5 overflow-y-auto">
-        <!-- Opção 1: Salvar o que está preenchido agora na tela como o novo Exemplo -->
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
-          <p class="text-xs font-bold text-amber-900 uppercase tracking-wider">1. Salvar o plano atual como Exemplo</p>
-          <p class="text-xs text-amber-800">Preencha a sala normalmente e clique abaixo para que este plano se torne o seu novo exemplo reutilizável em qualquer sala.</p>
-          <button id="btnSalvarAtualComoExemplo" type="button"
-            class="px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-sm transition cursor-pointer">
-            💾 Salvar Plano Atual como Meu Exemplo
-          </button>
-        </div>
-
-        <!-- Opção 2: Anexar arquivo JSON/TXT ou aplicar o Exemplo salvo -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-          <p class="text-xs font-bold text-slate-700 uppercase tracking-wider">2. Carregar ou Anexar Exemplo</p>
-          <div class="flex flex-wrap gap-2">
-            <button id="btnAplicarExemploSalvo" type="button"
-              class="px-4 py-2 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-sm transition cursor-pointer">
-              📥 Carregar Meu Exemplo na Sala
-            </button>
-            <button id="btnBaixarExemploJson" type="button"
-              class="px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer">
-              ⬇️ Baixar Exemplo (.json)
-            </button>
-            <label class="px-3.5 py-2 text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-lg transition cursor-pointer inline-flex items-center gap-1">
-              📎 Anexar Arquivo (.json)
-              <input id="inputAnexarExemplo" type="file" accept=".json,.txt" class="hidden" />
-            </label>
-          </div>
-          <p id="statusExemploSalvo" class="text-xs text-slate-500"></p>
-        </div>
-
-        <!-- Opção 3: Texto / Anotação livre de Exemplo -->
-        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
-          <label for="txtAnotacaoExemplo" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">3. Anexar Texto Livre / Modelo de Exemplo</label>
-          <p class="text-xs text-slate-500">Cole aqui qualquer texto, observação, cabeçalho ou roteiro que você queira deixar guardado como referência.</p>
-          <textarea id="txtAnotacaoExemplo" rows="4" placeholder="Cole aqui qualquer informação de exemplo..."
-            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <button id="btnSalvarTextoExemplo" type="button"
-              class="px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition cursor-pointer">
-              Salvar Texto
-            </button>
-            <button id="btnLimparExemploPersonalizado" type="button"
-              class="text-xs font-semibold text-rose-600 hover:text-rose-800 cursor-pointer">
-              Restaurar Exemplo Padrão
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
 
   <script>
