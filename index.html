@@ -1446,15 +1446,49 @@
 
     function extrairDescricaoDoTexto(texto, numAula) {
       const t = String(texto || "");
-      // 1º: padrão "Aula 01 - Título" ou "1 - Título"
-      const padRegex = new RegExp("(?:Aula|AULA)?\\s*0*" + numAula + "\\s*[-–:.]\\s*([^\\n|•]{4,140})", "i");
-      const m1 = t.match(padRegex);
-      if (m1 && m1[1]) return m1[1].replace(/\s+/g, " ").trim();
-      // 2º: padrão de tabela Escopo-Sequência do PDF (ex.: "1 Aquecimento: Sistema de numeração decimal")
-      const escopoRegex = new RegExp("(?:^|\\s)0*" + numAula + "\\s+((?:Aquecimento|Desenvolvimento|Consolida[cç][aã]o|Revis[aã]o|Introdu[cç][aã]o|Aprofundamento|Sistematiza[cç][aã]o|Verifica[cç][aã]o|Avalia[cç][aã]o)\\s*:[^-–]{3,110})", "i");
-      const m2 = t.match(escopoRegex);
-      if (m2 && m2[1]) return m2[1].replace(/\s+/g, " ").trim();
+      // 1º (PRIORIDADE): padrão de tabela Escopo-Sequência do PDF (ex.: "1 Aquecimento: Sistema de numeração decimal")
+      const escopoRegex = new RegExp("(?:^|\\s)0*" + numAula + "\\s+((?:Aquecimento|Desenvolvimento|Consolida[cç][aã]o|Revis[aã]o|Introdu[cç][aã]o|Aprofundamento|Sistematiza[cç][aã]o|Verifica[cç][aã]o|Avalia[cç][aã]o)\\s*:[^-–\\n|•]{3,110})", "i");
+      const mEsc = t.match(escopoRegex);
+      if (mEsc && mEsc[1]) return mEsc[1].replace(/\s+/g, " ").trim();
+      // 2º: padrão explícito "Aula 01 - Título" (NÃO casa com "AE1 - ...")
+      const aulaRegex = new RegExp("(?:Aula|AULA)\\s*0*" + numAula + "\\s*[-–:.]\\s*([^\\n|•]{4,140})", "i");
+      const mAula = t.match(aulaRegex);
+      if (mAula && mAula[1]) return mAula[1].replace(/\s+/g, " ").trim();
       return "";
+    }
+
+    function listarAulasDoEscopo(disciplinaFiltro, serieFiltro, bimestreFiltro) {
+      const base = obterAulasDoBanco(disciplinaFiltro, serieFiltro, bimestreFiltro);
+      const mapa = new Map();
+      // Primeiro adiciona registros estruturados "Aula XX"
+      base.forEach(ab => {
+        if (/^p[aá]g\.?/i.test((ab.aula || "").trim())) return;
+        const m = (ab.aula || "").match(/\d+/);
+        if (!m) return;
+        const n = parseInt(m[0], 10);
+        const pad = String(n).padStart(2, "0");
+        const tit = (ab.titulo || "").replace(/\s+/g, " ").trim();
+        if (!tit || /^compor e decompor/i.test(tit)) return;
+        if (!mapa.has(n)) {
+          mapa.set(n, { ...ab, num: n, aula: "Aula " + pad, titulo: tit, aulaFormatada: pad + " - " + tit });
+        }
+      });
+      // Depois extrai do texto corrido das páginas "Pág. X" do PDF (padrão Escopo-Sequência)
+      const escopoAllRegex = /(?:^|\s)0*(\d{1,2})\s+((?:Aquecimento|Desenvolvimento|Consolida[cç][aã]o|Revis[aã]o|Introdu[cç][aã]o|Aprofundamento|Sistematiza[cç][aã]o|Verifica[cç][aã]o|Avalia[cç][aã]o)\s*:[^-–\n|•]{3,110})/gi;
+      base.forEach(ab => {
+        const texto = String(ab.conteudo || "");
+        let m;
+        while ((m = escopoAllRegex.exec(texto)) !== null) {
+          const n = parseInt(m[1], 10);
+          if (isNaN(n) || n <= 0 || n > 60) continue;
+          const pad = String(n).padStart(2, "0");
+          const tit = m[2].replace(/\s+/g, " ").trim();
+          if (!mapa.has(n)) {
+            mapa.set(n, { ...ab, num: n, aula: "Aula " + pad, titulo: tit, aulaFormatada: pad + " - " + tit });
+          }
+        }
+      });
+      return Array.from(mapa.values()).sort((a, b) => a.num - b.num);
     }
 
     function buscarAulasPorNumeros(texto, disciplinaFiltro, serieFiltro, bimestreFiltro) {
@@ -1633,7 +1667,7 @@
                   const horariosArr = Array.isArray(aula.horariosSelecionados) ? aula.horariosSelecionados : (aula.horarioSelecionado ? [aula.horarioSelecionado] : []);
                   const optHorarios = '<option value="">+ Adicionar horário (aula dupla)...</option>' + HORARIOS_ESCOLA.map(h => `<option value="${escapeAttr(h)}">${escapeAttr(h)}</option>`).join("");
                   const chipsHorarios = horariosArr.map((h, hIdx) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${escapeAttr(h)} <button type="button" data-del-horario="1" data-s="${sIdx}" data-a="${aIdx}" data-h="${hIdx}" class="text-blue-700 hover:text-rose-700 font-extrabold cursor-pointer">×</button></span>`).join(" ");
-                  const aulasReais = aulasBanco.filter(ab => !/^p[aá]g\.?/i.test((ab.aula || "").trim()));
+                  const aulasReais = listarAulasDoEscopo(estado.componente || materiaAtiva, abaAtiva, estado.bimestre);
                   const optMD = '<option value="">+ Adicionar aula do Material Digital...</option>' + aulasReais.map((ab, idx) => {
                     const m = (ab.aula || "").match(/\d+/);
                     const num = m ? String(parseInt(m[0], 10)).padStart(2, "0") : ab.aula;
@@ -1845,8 +1879,7 @@
           const s = parseInt(el.dataset.s, 10);
           const a = parseInt(el.dataset.a, 10);
           const aula = estado.semanas[s].aulas[a];
-          const aulasBanco = obterAulasDoBanco(estado.componente || materiaAtiva, abaAtiva, estado.bimestre)
-            .filter(ab => !/^p[aá]g\.?/i.test((ab.aula || "").trim()));
+          const aulasBanco = listarAulasDoEscopo(estado.componente || materiaAtiva, abaAtiva, estado.bimestre);
           const escolhida = aulasBanco[parseInt(el.value, 10)];
           if (escolhida) {
             const linhaMD = escolhida.aulaFormatada || `${String((extrairNumerosAulas(escolhida.aula)[0] || "")).padStart(2, "0")} - ${escolhida.titulo}`;
